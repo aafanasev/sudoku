@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,16 +22,17 @@ import net.afanasev.sudoku.ui.MainMenuScreen
 import net.afanasev.sudoku.ui.ResultScreen
 import net.afanasev.sudoku.ui.theme.SudokuTheme
 
-/** The three destinations of the game; too few to justify a navigation library. */
+/** The two destinations of the game; too few to justify a navigation library. */
 private sealed interface Screen {
     data object Menu : Screen
-    data class Game(val resumeSaved: Boolean) : Screen
+    data object Game : Screen
 }
 
 @Composable
 fun App() {
     SudokuTheme {
         val storage = remember { GameStorage(createSettings()) }
+        val viewModel: GameViewModel = viewModel { GameViewModel(storage) }
         var screen by remember { mutableStateOf<Screen>(Screen.Menu) }
 
         // The window paints edge to edge; content stays clear of the status and gesture bars.
@@ -42,18 +42,26 @@ fun App() {
                 .background(SudokuTheme.colors.background)
                 .safeDrawingPadding()
         ) {
-            when (val current = screen) {
+            when (screen) {
                 Screen.Menu -> MainMenuScreen(
                     // Re-read on every entry so a finished game is reflected immediately.
                     stats = remember { storage.loadStats() },
                     hasSavedGame = remember { storage.hasSavedGame },
-                    onContinue = { screen = Screen.Game(resumeSaved = true) },
-                    onNewGame = { screen = Screen.Game(resumeSaved = false) },
+                    // The game is prepared here rather than on arrival, so the route never composes
+                    // against the previous round's state and flashes its ResultScreen.
+                    onContinue = {
+                        viewModel.resumeSavedGame()
+                        screen = Screen.Game
+                    },
+                    onNewGame = {
+                        viewModel.startNewGame()
+                        screen = Screen.Game
+                    },
                 )
 
-                is Screen.Game -> GameRoute(
+                Screen.Game -> GameRoute(
+                    viewModel = viewModel,
                     storage = storage,
-                    resumeSaved = current.resumeSaved,
                     onExit = { screen = Screen.Menu },
                 )
             }
@@ -63,23 +71,11 @@ fun App() {
 
 @Composable
 private fun GameRoute(
+    viewModel: GameViewModel,
     storage: GameStorage,
-    resumeSaved: Boolean,
     onExit: () -> Unit,
 ) {
-    val viewModel: GameViewModel = viewModel { GameViewModel(storage) }
     val state by viewModel.state.collectAsState()
-
-    // The ViewModel outlives this route, so the effect has to tell the two re-entries apart: an
-    // Android configuration change replays it mid-game and must keep the puzzle, while returning
-    // here after a win or loss must start fresh rather than fall straight back to ResultScreen.
-    LaunchedEffect(Unit) {
-        val current = viewModel.state.value
-        val needsGame = current.game?.status != GameStatus.PLAYING
-        if (needsGame && !current.isGenerating) {
-            if (resumeSaved) viewModel.resumeSavedGame() else viewModel.startNewGame()
-        }
-    }
 
     // Stops the clock and flushes progress whenever the game leaves the screen or the app is backgrounded.
     LifecycleResumeEffect(Unit) {
