@@ -1,0 +1,106 @@
+package net.afanasev.sudoku.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import net.afanasev.sudoku.data.Stats
+import net.afanasev.sudoku.engine.Difficulty
+import net.afanasev.sudoku.ui.theme.SudokuTheme
+
+@Composable
+fun MainMenuScreen(
+    stats: Stats,
+    hasSavedGame: Boolean,
+    onContinue: () -> Unit,
+    onNewGame: () -> Unit,
+) {
+    val colors = SudokuTheme.colors
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(colors.background)
+            .padding(horizontal = 28.dp, vertical = 32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text("Sudoku", color = colors.onSurface, fontSize = 42.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(6.dp))
+        Text(Difficulty.HARD.label, color = colors.muted, fontSize = 15.sp)
+
+        Spacer(Modifier.height(44.dp))
+        StatsCard(stats)
+        Spacer(Modifier.height(44.dp))
+
+        if (hasSavedGame) {
+            Button(
+                onClick = onContinue,
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.onAccent),
+            ) {
+                Text("Continue", fontSize = 16.sp)
+            }
+            Spacer(Modifier.height(12.dp))
+            OutlinedButton(
+                onClick = onNewGame,
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+                shape = RoundedCornerShape(14.dp),
+            ) {
+                Text("New Game", fontSize = 16.sp, color = colors.onSurface)
+            }
+        } else {
+            Button(
+                onClick = onNewGame,
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.onAccent),
+            ) {
+                Text("Start", fontSize = 16.sp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatsCard(stats: Stats) {
+    val colors = SudokuTheme.colors
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(colors.surface)
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        StatRow("Best time", stats.bestTimeSeconds?.let(::formatDuration) ?: "--")
+        StatRow("Games played", stats.gamesPlayed.toString())
+        StatRow("Games won", stats.gamesWon.toString())
+    }
+}
+
+@Composable
+private fun StatRow(label: String, value: String) {
+    val colors = SudokuTheme.colors
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(label, color = colors.muted, fontSize = 15.sp)
+        Text(value, color = colors.onSurface, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+    }
+}

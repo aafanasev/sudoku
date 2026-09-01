@@ -1,35 +1,68 @@
-This is a Kotlin Multiplatform project targeting Android, iOS.
+# Sudoku
 
-* [/composeApp](./composeApp/src) is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-  - [commonMain](./composeApp/src/commonMain/kotlin) is for code that’s common for all targets.
-  - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-    For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-    the [iosMain](./composeApp/src/iosMain/kotlin) folder would be the right place for such calls.
-    Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./composeApp/src/jvmMain/kotlin)
-    folder is the appropriate location.
+An endless Sudoku game for Android and iOS, built with Kotlin Multiplatform and Compose Multiplatform.
+Puzzles are generated at runtime — there are no bundled levels.
 
-* [/iosApp](./iosApp/iosApp) contains iOS applications. Even if you’re sharing your UI with Compose Multiplatform,
-  you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
+## How it works
 
-### Build and Run Android Application
+Every game starts from a freshly generated puzzle:
 
-To build and run the development version of the Android app, use the run configuration from the run widget
-in your IDE’s toolbar or build it directly from the terminal:
-- on macOS/Linux
-  ```shell
-  ./gradlew :composeApp:assembleDebug
-  ```
-- on Windows
-  ```shell
-  .\gradlew.bat :composeApp:assembleDebug
-  ```
+1. A complete, valid grid is built by randomised backtracking.
+2. Clues are removed one at a time, keeping only removals that leave the solution unique.
+3. The result is rated by solving it the way a player would, and kept only if it demands the
+   techniques the difficulty calls for.
 
-### Build and Run iOS Application
+Step 3 is what makes a level meaningful. Clue count alone is a poor difficulty signal — a 26-clue
+puzzle can fall to plain singles while a 32-clue one needs an X-Wing — so `Difficulty` pairs a target
+clue count with a band of required techniques.
 
-To build and run the development version of the iOS app, use the run configuration from the run widget
-in your IDE’s toolbar or open the [/iosApp](./iosApp) directory in Xcode and run it from there.
+| Level | Target givens | Hardest technique required |
+|---|---|---|
+| Easy | 42 | naked / hidden singles |
+| Medium | 34 | locked candidates, naked pairs |
+| **Hard** (shipping) | **28** | hidden pairs / triples, X-Wing |
+| Expert | 24 | near-minimal clues |
 
----
+## Rules
 
-Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html)…
+- Three mistakes end the game. A wrong entry stays on the board in red and can be overwritten.
+- Three hints per game, each revealing one correct cell.
+- Erase clears the selected cell; tapping the digit already in a cell clears it too.
+- Undo steps back through your entries; it does not refund mistakes or hints.
+- The clock stops when the game leaves the screen or the app is backgrounded.
+
+Puzzle generation is measured at 9–106 ms (median ~48 ms) for Hard in a debug build on an iOS
+simulator, and runs off the main thread behind a loading indicator.
+
+## Layout
+
+```
+composeApp/src/commonMain/kotlin/net/afanasev/sudoku/
+├─ engine/   generator, solvers, difficulty rating — pure Kotlin, no Compose
+├─ game/     game state, rules, ViewModel
+├─ data/     stats and saved-game persistence
+└─ ui/       screens, components, colour tokens
+```
+
+All colours live in `ui/theme/SudokuColors.kt` as named tokens with light and dark palettes.
+No screen references a literal colour, so the whole look can be retuned in that one file.
+
+## Build and run
+
+Requires JDK 17 (`JAVA_HOME=$(/usr/libexec/java_home -v 17)`).
+
+```shell
+# Android
+./gradlew :composeApp:assembleDebug
+
+# iOS — or open iosApp/iosApp.xcodeproj in Xcode and run
+xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp \
+  -sdk iphonesimulator -destination 'platform=iOS Simulator,name=iPhone 17' build
+```
+
+### Toolchain constraints
+
+The version ceiling is set by Android Gradle Plugin 8.x, which cannot be combined with Compose
+Multiplatform 1.12+ (that requires AGP 9.1+) and does not run on Gradle 9.6+. Moving to AGP 9 means
+splitting `composeApp` into a KMP library module plus a plain Android application module, since AGP 9
+no longer allows the `com.android.application` and `kotlin.multiplatform` plugins in one module.
