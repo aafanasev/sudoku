@@ -60,6 +60,25 @@ xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp \
   -sdk iphonesimulator -destination 'platform=iOS Simulator,name=iPhone 17' build
 ```
 
+### Running on a physical iOS device
+
+Simulator builds need no signing. Installing on a device does, and the team ID is
+developer-specific, so it is not checked in — `TEAM_ID` in `iosApp/Configuration/Config.xcconfig`
+is deliberately empty. Supply your own:
+
+```shell
+echo 'TEAM_ID = XXXXXXXXXX' > iosApp/Configuration/Local.xcconfig
+```
+
+`Local.xcconfig` is gitignored, and `Config.xcconfig` pulls it in with an optional `#include?`
+placed after the empty default, so a local value wins and a clone without the file still
+configures. Your team ID is in Xcode under Settings → Accounts → Manage Certificates, or on the
+Apple Developer membership page.
+
+Without it the build fails with "Signing for iosApp requires a development team". Set it here
+rather than picking a team in Xcode's UI — that writes `DEVELOPMENT_TEAM` straight into the
+tracked `project.pbxproj` and breaks signing for everyone else.
+
 ### Toolchain constraints
 
 The version ceiling is set by Android Gradle Plugin 8.x, which cannot be combined with Compose
