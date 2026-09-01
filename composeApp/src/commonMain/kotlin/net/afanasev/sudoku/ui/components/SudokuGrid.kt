@@ -55,7 +55,7 @@ fun SudokuGrid(
             .clip(RoundedCornerShape(GridCornerRadius))
             .background(colors.cell)
     ) {
-        val digitSize = with(LocalDensity.current) { (maxWidth / SIZE * 0.55f).toSp() }
+        val digitSize = with(LocalDensity.current) { (maxWidth / SIZE * DigitScale).toSp() }
         Column(Modifier.fillMaxSize()) {
             for (row in 0 until SIZE) {
                 Row(Modifier.weight(1f)) {
@@ -162,3 +162,6 @@ private fun GridLines(colors: SudokuColors, cornerRadius: Dp, modifier: Modifier
 }
 
 private val GridCornerRadius = 14.dp
+
+/** Digit height as a fraction of the cell, sized so a filled board reads at a glance. */
+private const val DigitScale = 0.78f

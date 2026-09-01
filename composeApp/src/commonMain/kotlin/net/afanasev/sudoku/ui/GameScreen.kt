@@ -45,7 +45,7 @@ fun GameScreen(
         Modifier
             .fillMaxSize()
             .background(colors.background)
-            .padding(horizontal = 16.dp, vertical = 24.dp),
+            .padding(horizontal = 6.dp, vertical = 24.dp),
     ) {
         val game = state.game
         if (game == null) {
@@ -80,7 +80,9 @@ fun GameScreen(
 @Composable
 private fun GameHeader(game: GameState, onExit: () -> Unit) {
     val colors = SudokuTheme.colors
-    Column {
+    // The screen inset is kept narrow so the board and keypad can run nearly edge to edge; the
+    // header alone is pulled back in, since text hard against the bezel reads as a mistake.
+    Column(Modifier.padding(horizontal = 10.dp)) {
         Row(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,

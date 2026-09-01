@@ -34,7 +34,7 @@ fun NumberPad(
     val colors = SudokuTheme.colors
     Row(
         modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {
         for (digit in 1..SIZE) {
             val remaining = game.remaining(digit)
@@ -42,26 +42,33 @@ fun NumberPad(
             Box(
                 Modifier
                     .weight(1f)
-                    .aspectRatio(0.66f)
+                    .aspectRatio(KeyAspectRatio)
                     .clip(RoundedCornerShape(12.dp))
                     .background(colors.surface)
                     .clickable(enabled = !isExhausted) { onDigitClick(digit) },
                 contentAlignment = Alignment.Center,
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    // Line heights are pinned rather than left to the default leading, which at this
+                    // type size would push the count past the bottom of the key.
                     Text(
                         text = digit.toString(),
                         color = if (isExhausted) colors.muted else colors.accent,
-                        fontSize = 24.sp,
+                        fontSize = 39.sp,
+                        lineHeight = 44.sp,
                         fontWeight = FontWeight.Medium,
                     )
                     Text(
                         text = if (isExhausted) "" else remaining.toString(),
                         color = colors.muted,
-                        fontSize = 11.sp,
+                        fontSize = 14.sp,
+                        lineHeight = 17.sp,
                     )
                 }
             }
         }
     }
 }
+
+/** Key width to height. Wider keys would not leave room for both the digit and its count. */
+private const val KeyAspectRatio = 0.605f
