@@ -70,10 +70,13 @@ private fun GameRoute(
     val viewModel: GameViewModel = viewModel { GameViewModel(storage) }
     val state by viewModel.state.collectAsState()
 
-    // Guarded so an Android configuration change replays the effect without discarding the puzzle.
+    // The ViewModel outlives this route, so the effect has to tell the two re-entries apart: an
+    // Android configuration change replays it mid-game and must keep the puzzle, while returning
+    // here after a win or loss must start fresh rather than fall straight back to ResultScreen.
     LaunchedEffect(Unit) {
         val current = viewModel.state.value
-        if (current.game == null && !current.isGenerating) {
+        val needsGame = current.game?.status != GameStatus.PLAYING
+        if (needsGame && !current.isGenerating) {
             if (resumeSaved) viewModel.resumeSavedGame() else viewModel.startNewGame()
         }
     }
