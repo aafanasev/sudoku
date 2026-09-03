@@ -1,5 +1,6 @@
 package net.afanasev.sudoku
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,6 +21,8 @@ import net.afanasev.sudoku.game.GameViewModel
 import net.afanasev.sudoku.ui.GameScreen
 import net.afanasev.sudoku.ui.MainMenuScreen
 import net.afanasev.sudoku.ui.ResultScreen
+import net.afanasev.sudoku.ui.fadeThrough
+import net.afanasev.sudoku.ui.lateralSlide
 import net.afanasev.sudoku.ui.theme.SudokuTheme
 
 /** The two destinations of the game; too few to justify a navigation library. */
@@ -42,28 +45,33 @@ fun App() {
                 .background(SudokuTheme.colors.background)
                 .safeDrawingPadding()
         ) {
-            when (screen) {
-                Screen.Menu -> MainMenuScreen(
-                    // Re-read on every entry so a finished game is reflected immediately.
-                    stats = remember { storage.loadStats() },
-                    hasSavedGame = remember { storage.hasSavedGame },
-                    // The game is prepared here rather than on arrival, so the route never composes
-                    // against the previous round's state and flashes its ResultScreen.
-                    onContinue = {
-                        viewModel.resumeSavedGame()
-                        screen = Screen.Game
-                    },
-                    onNewGame = {
-                        viewModel.startNewGame()
-                        screen = Screen.Game
-                    },
-                )
+            AnimatedContent(
+                targetState = screen,
+                transitionSpec = { lateralSlide(isForward = targetState == Screen.Game) },
+            ) { destination ->
+                when (destination) {
+                    Screen.Menu -> MainMenuScreen(
+                        // Re-read on every entry so a finished game is reflected immediately.
+                        stats = remember { storage.loadStats() },
+                        hasSavedGame = remember { storage.hasSavedGame },
+                        // The game is prepared here rather than on arrival, so the route never composes
+                        // against the previous round's state and flashes its ResultScreen.
+                        onContinue = {
+                            viewModel.resumeSavedGame()
+                            screen = Screen.Game
+                        },
+                        onNewGame = {
+                            viewModel.startNewGame()
+                            screen = Screen.Game
+                        },
+                    )
 
-                Screen.Game -> GameRoute(
-                    viewModel = viewModel,
-                    storage = storage,
-                    onExit = { screen = Screen.Menu },
-                )
+                    Screen.Game -> GameRoute(
+                        viewModel = viewModel,
+                        storage = storage,
+                        onExit = { screen = Screen.Menu },
+                    )
+                }
             }
         }
     }
@@ -83,25 +91,32 @@ private fun GameRoute(
         onPauseOrDispose { viewModel.onEnterBackground() }
     }
 
-    val game = state.game
-    if (game != null && game.status != GameStatus.PLAYING) {
-        ResultScreen(
-            status = game.status,
-            elapsedSeconds = game.elapsedSeconds,
-            isNewBestTime = game.status == GameStatus.WON &&
-                storage.loadStats().bestTimeSeconds == game.elapsedSeconds,
-            onNewGame = { viewModel.startNewGame() },
-            onMainMenu = onExit,
-        )
-    } else {
-        GameScreen(
-            state = state,
-            onCellClick = viewModel::onCellSelected,
-            onDigitClick = viewModel::onDigitEntered,
-            onUndo = viewModel::onUndo,
-            onErase = viewModel::onErase,
-            onHint = viewModel::onHintRequested,
-            onExit = onExit,
-        )
+    // Animating on the finished game itself, rather than on a flag, keeps the outgoing ResultScreen
+    // showing the round it belongs to while the next game is already loading behind it.
+    val finishedGame = state.game?.takeIf { it.status != GameStatus.PLAYING }
+    AnimatedContent(
+        targetState = finishedGame,
+        transitionSpec = { fadeThrough() },
+    ) { game ->
+        if (game != null) {
+            ResultScreen(
+                status = game.status,
+                elapsedSeconds = game.elapsedSeconds,
+                isNewBestTime = game.status == GameStatus.WON &&
+                    storage.loadStats().bestTimeSeconds == game.elapsedSeconds,
+                onNewGame = { viewModel.startNewGame() },
+                onMainMenu = onExit,
+            )
+        } else {
+            GameScreen(
+                state = state,
+                onCellClick = viewModel::onCellSelected,
+                onDigitClick = viewModel::onDigitEntered,
+                onUndo = viewModel::onUndo,
+                onErase = viewModel::onErase,
+                onHint = viewModel::onHintRequested,
+                onExit = onExit,
+            )
+        }
     }
 }
