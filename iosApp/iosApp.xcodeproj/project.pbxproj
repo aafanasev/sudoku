@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		1F4FB0CB30492481003465F7 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = 1F4FB0CA30492481003465F7 /* FirebaseAnalytics */; };
+		1F4FB0CD30492481003465F7 /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = 1F4FB0CC30492481003465F7 /* FirebaseCrashlytics */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -46,6 +47,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				1F4FB0CB30492481003465F7 /* FirebaseAnalytics in Frameworks */,
+				1F4FB0CD30492481003465F7 /* FirebaseCrashlytics in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -80,6 +82,7 @@
 				E7CA4D9F2CFD05B386AE9516 /* Sources */,
 				D42DEBD64F98D9BB59EFF60A /* Frameworks */,
 				E31B977862080ABD2F66A033 /* Resources */,
+				1F4FB0CE30492481003465F7 /* Upload Crashlytics dSYMs */,
 			);
 			buildRules = (
 			);
@@ -91,6 +94,7 @@
 			name = iosApp;
 			packageProductDependencies = (
 				1F4FB0CA30492481003465F7 /* FirebaseAnalytics */,
+				1F4FB0CC30492481003465F7 /* FirebaseCrashlytics */,
 			);
 			productName = iosApp;
 			productReference = 91F51257F5202F64CB78E9CB /* Sudoku.app */;
@@ -162,6 +166,25 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n  echo \"Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \\\"YES\\\"\"\n  exit 0\nfi\ncd \"$SRCROOT/..\"\n./gradlew :composeApp:embedAndSignAppleFrameworkForXcode\n";
+		};
+		1F4FB0CE30492481003465F7 /* Upload Crashlytics dSYMs */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Upload Crashlytics dSYMs";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# ComposeApp is a static framework, so Kotlin frames land in the app's own dSYM and need no separate upload.\n\"${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -394,6 +417,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 1F4FB0C930492481003465F7 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseAnalytics;
+		};
+		1F4FB0CC30492481003465F7 /* FirebaseCrashlytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1F4FB0C930492481003465F7 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCrashlytics;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
