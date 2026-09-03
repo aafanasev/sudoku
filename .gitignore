@@ -18,3 +18,7 @@ captures
 **/xcshareddata/WorkspaceSettings.xcsettings
 node_modules/
 iosApp/Configuration/Local.xcconfig
+
+# Firebase project configuration — per-project, downloaded from the console rather than checked in.
+composeApp/google-services.json
+iosApp/iosApp/GoogleService-Info.plist
