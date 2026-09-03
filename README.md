@@ -80,7 +80,7 @@ Without it the build fails with "Signing for iosApp requires a development team"
 rather than picking a team in Xcode's UI — that writes `DEVELOPMENT_TEAM` straight into the
 tracked `project.pbxproj` and breaks signing for everyone else.
 
-## Analytics
+## Analytics and crash reporting
 
 Google Analytics for Firebase. The event vocabulary is a sealed hierarchy in
 `analytics/Analytics.kt` — Firebase keeps an event name permanently once it has seen it, and a typo
@@ -99,6 +99,30 @@ Android talks to the Firebase SDK directly. iOS does not: the shared framework n
 Firebase, and `iOSApp.swift` installs a sink at launch that forwards events to the Firebase iOS SDK.
 That keeps Kotlin/Native out of Firebase's link step entirely, and events logged before the sink
 arrives are dropped rather than crashing.
+
+### Crash reporting
+
+Firebase Crashlytics, and it needs no application code — the Android SDK installs an uncaught
+exception handler and the iOS SDK installs signal handlers, both off the `FirebaseApp` the analytics
+setup already configures. There is deliberately no shared abstraction over it, because nothing calls
+one; add a `CrashReporter` expect/actual only when custom keys or non-fatal reports are wanted.
+
+Unhandled Kotlin exceptions are covered on both sides: on Android they reach the handler directly,
+and on iOS Kotlin/Native aborts, which Crashlytics records as a SIGABRT.
+
+Symbolication is the part that needs care:
+
+- `ComposeApp` is a **static** framework, so Kotlin frames are linked into the app binary and are
+  covered by the app's own dSYM. No separate framework upload is needed.
+- The `Upload Crashlytics dSYMs` build phase runs Firebase's `run` script from the resolved package
+  checkout, last in the phase list so the dSYM already exists.
+- Only the Release configuration sets `DEBUG_INFORMATION_FORMAT = dwarf-with-dsym`; Debug builds
+  produce no dSYM, so the phase logs a warning and skips. That is expected.
+- `binaryOption("bundleId", ...)` on the framework stamps the real bundle identifier into
+  Kotlin/Native's crash metadata. Without it the compiler warns and falls back to the framework name.
+
+To confirm reporting end to end, force a crash and relaunch — Crashlytics uploads on the next start,
+never during the crashing run.
 
 ### Firebase configuration
 
