@@ -154,3 +154,22 @@ The version ceiling is set by Android Gradle Plugin 8.x, which cannot be combine
 Multiplatform 1.12+ (that requires AGP 9.1+) and does not run on Gradle 9.6+. Moving to AGP 9 means
 splitting `composeApp` into a KMP library module plus a plain Android application module, since AGP 9
 no longer allows the `com.android.application` and `kotlin.multiplatform` plugins in one module.
+
+## Secret masking
+
+`SavedGame.solution` is annotated `@Secret`, so the generated `toString()` prints
+`solution=■■■` instead of the completed grid. The masking is done by
+[Sekret](https://github.com/aafanasev/sekret), a Kotlin compiler plugin that rewrites `toString()`
+at the IR level — there is no runtime check to bypass and no cost in the hot path. Nothing logs a
+`SavedGame` today; the annotation is there so that a crash report or a debug log added later cannot
+hand a player the answer.
+
+Two things to know about how it is wired:
+
+- The annotation is declared locally in `Secret.kt` rather than pulled from
+  `net.afanasev:sekret-annotation`, which is published as a JVM-only artifact and so cannot be a
+  `commonMain` dependency. It has `SOURCE` retention, so it needs no runtime dependency at all —
+  `sekret { annotations = ... }` in `composeApp/build.gradle.kts` points the plugin at it.
+- The plugin applies only to JVM and Android compilations, so the mask is present in the Android
+  build and absent from the iOS framework. Serialization is unaffected on both: the persisted JSON
+  still contains the solution, which is the point of saving it.

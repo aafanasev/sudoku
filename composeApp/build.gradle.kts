@@ -8,6 +8,15 @@ plugins {
     alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.googleServices)
     alias(libs.plugins.firebaseCrashlytics)
+    alias(libs.plugins.sekret)
+}
+
+// The plugin only masks JVM and Android compilations, so `@Secret` has no effect on the iOS
+// framework. `annotations` replaces the default `net.afanasev.sekret.Secret`, whose artifact is
+// JVM-only and so cannot be a commonMain dependency; the local annotation is SOURCE-retained and
+// needs no dependency at all.
+sekret {
+    annotations = listOf("net.afanasev.sudoku.Secret")
 }
 
 kotlin {
