@@ -11,6 +11,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import net.afanasev.sudoku.analytics.Analytics
+import net.afanasev.sudoku.analytics.AnalyticsEvent
 import net.afanasev.sudoku.data.GameStorage
 import net.afanasev.sudoku.engine.Difficulty
 import net.afanasev.sudoku.engine.PuzzleGenerator
@@ -24,7 +26,10 @@ data class GameScreenState(
  * Owns the game in progress: generation, the running clock, and writing progress back to storage.
  * All rule decisions are delegated to [GameState].
  */
-class GameViewModel(private val storage: GameStorage) : ViewModel() {
+class GameViewModel(
+    private val storage: GameStorage,
+    private val analytics: Analytics,
+) : ViewModel() {
 
     private val generator = PuzzleGenerator()
 
@@ -65,6 +70,7 @@ class GameViewModel(private val storage: GameStorage) : ViewModel() {
             val game = GameState.from(puzzle)
             _state.value = GameScreenState(game = game)
             storage.saveGame(game.toSavedGame())
+            analytics.log(AnalyticsEvent.GameStarted(difficulty))
         }
     }
 
@@ -74,19 +80,33 @@ class GameViewModel(private val storage: GameStorage) : ViewModel() {
         if (saved == null) {
             startNewGame(difficulty)
         } else {
-            _state.value = GameScreenState(game = saved.toGameState())
+            val game = saved.toGameState()
+            _state.value = GameScreenState(game = game)
+            analytics.log(AnalyticsEvent.GameResumed(game.puzzle.difficulty))
         }
     }
 
-    fun onCellSelected(index: Int) = mutate { it.select(index) }
+    fun onCellSelected(index: Int) {
+        mutate { it.select(index) }
+    }
 
-    fun onDigitEntered(digit: Int) = mutate { it.enterDigit(digit) }
+    fun onDigitEntered(digit: Int) {
+        mutate { it.enterDigit(digit) }
+    }
 
-    fun onErase() = mutate { it.eraseSelected() }
+    fun onErase() {
+        mutate { it.eraseSelected() }
+    }
 
-    fun onUndo() = mutate { it.undo() }
+    fun onUndo() {
+        mutate { it.undo() }
+    }
 
-    fun onHintRequested() = mutate { it.useHint() }
+    fun onHintRequested() {
+        // A hint is refused once none are left, so only a state change counts as one being spent.
+        val next = mutate { it.useHint() } ?: return
+        analytics.log(AnalyticsEvent.HintUsed(next.hintsRemaining))
+    }
 
     /** Flushes the current elapsed time, which the per-second tick deliberately does not persist. */
     fun saveProgress() {
@@ -94,15 +114,41 @@ class GameViewModel(private val storage: GameStorage) : ViewModel() {
         if (game.status == GameStatus.PLAYING) storage.saveGame(game.toSavedGame())
     }
 
-    private fun mutate(transform: (GameState) -> GameState) {
-        val current = _state.value.game ?: return
-        if (current.status != GameStatus.PLAYING) return
+    /** Returns the new state, or null when the action was refused or changed nothing. */
+    private fun mutate(transform: (GameState) -> GameState): GameState? {
+        val current = _state.value.game ?: return null
+        if (current.status != GameStatus.PLAYING) return null
 
         val next = transform(current)
-        if (next == current) return
+        if (next == current) return null
 
         _state.update { it.copy(game = next) }
         persist(next)
+        reportOutcome(next)
+        return next
+    }
+
+    /**
+     * Reports a finished game. This fires exactly once per round: [mutate] refuses to run at all
+     * once the status has left PLAYING, so the winning move is the only one that can reach here.
+     */
+    private fun reportOutcome(game: GameState) {
+        val event = when (game.status) {
+            GameStatus.PLAYING -> return
+            GameStatus.WON -> AnalyticsEvent.GameWon(
+                difficulty = game.puzzle.difficulty,
+                elapsedSeconds = game.elapsedSeconds,
+                hintsUsed = game.hintsUsed,
+                mistakes = game.mistakes,
+            )
+
+            GameStatus.LOST -> AnalyticsEvent.GameLost(
+                difficulty = game.puzzle.difficulty,
+                elapsedSeconds = game.elapsedSeconds,
+                hintsUsed = game.hintsUsed,
+            )
+        }
+        analytics.log(event)
     }
 
     private fun persist(game: GameState) {

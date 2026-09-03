@@ -41,7 +41,8 @@ composeApp/src/commonMain/kotlin/net/afanasev/sudoku/
 ├─ engine/   generator, solvers, difficulty rating — pure Kotlin, no Compose
 ├─ game/     game state, rules, ViewModel
 ├─ data/     stats and saved-game persistence
-└─ ui/       screens, components, colour tokens
+├─ ui/       screens, components, colour tokens
+└─ analytics/ the event vocabulary, one `expect fun createAnalytics()`
 ```
 
 All colours live in `ui/theme/SudokuColors.kt` as named tokens with light and dark palettes.
@@ -78,6 +79,50 @@ Apple Developer membership page.
 Without it the build fails with "Signing for iosApp requires a development team". Set it here
 rather than picking a team in Xcode's UI — that writes `DEVELOPMENT_TEAM` straight into the
 tracked `project.pbxproj` and breaks signing for everyone else.
+
+## Analytics
+
+Google Analytics for Firebase. The event vocabulary is a sealed hierarchy in
+`analytics/Analytics.kt` — Firebase keeps an event name permanently once it has seen it, and a typo
+is indistinguishable from a new event, so names are declared in one closed set rather than written
+as strings at call sites.
+
+| Event | Parameters |
+|---|---|
+| `game_started` | `difficulty` |
+| `game_resumed` | `difficulty` |
+| `game_won` | `difficulty`, `duration_seconds`, `hints_used`, `mistakes` |
+| `game_lost` | `difficulty`, `duration_seconds`, `hints_used` |
+| `hint_used` | `hints_remaining` |
+
+Android talks to the Firebase SDK directly. iOS does not: the shared framework never links against
+Firebase, and `iOSApp.swift` installs a sink at launch that forwards events to the Firebase iOS SDK.
+That keeps Kotlin/Native out of Firebase's link step entirely, and events logged before the sink
+arrives are dropped rather than crashing.
+
+### Firebase configuration
+
+Both config files identify one specific Firebase project, so — like `TEAM_ID` — they are gitignored
+rather than checked in. Download them from the Firebase console and place them:
+
+```
+composeApp/google-services.json          # Android app,  package net.afanasev.sudoku
+iosApp/iosApp/GoogleService-Info.plist    # iOS app,      bundle  net.afanasev.sudoku.Sudoku
+```
+
+Note the two identifiers differ by the trailing `.Sudoku`; Firebase registers them as two apps under
+one project.
+
+The iOS path matters. `iosApp/iosApp/` is a synchronized folder group, so anything placed inside it
+joins the target automatically — the plist needs no Xcode step, but a copy sitting anywhere else is
+silently left out of the app bundle and only shows up as a crash on launch.
+
+Without `google-services.json` the Android build fails in the `google-services` plugin. Without the
+plist, `FirebaseApp.configure()` raises at launch.
+
+The Firebase iOS SDK itself *is* tracked — the package reference in `project.pbxproj` and the pinned
+`Package.resolved` are both committed — so Xcode resolves `FirebaseAnalytics` on open with no manual
+step.
 
 ### Toolchain constraints
 

@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
+import net.afanasev.sudoku.analytics.createAnalytics
 import net.afanasev.sudoku.data.GameStorage
 import net.afanasev.sudoku.data.createSettings
 import net.afanasev.sudoku.game.GameStatus
@@ -35,7 +36,8 @@ private sealed interface Screen {
 fun App() {
     SudokuTheme {
         val storage = remember { GameStorage(createSettings()) }
-        val viewModel: GameViewModel = viewModel { GameViewModel(storage) }
+        val analytics = remember { createAnalytics() }
+        val viewModel: GameViewModel = viewModel { GameViewModel(storage, analytics) }
         var screen by remember { mutableStateOf<Screen>(Screen.Menu) }
 
         // The window paints edge to edge; content stays clear of the status and gesture bars.
