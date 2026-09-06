@@ -134,8 +134,8 @@ private fun sharesUnit(index: Int, other: Int) =
 @Composable
 private fun GridLines(colors: SudokuColors, cornerRadius: Dp, modifier: Modifier = Modifier) {
     val density = LocalDensity.current
-    val thin = with(density) { 1.dp.toPx() }
-    val thick = with(density) { 2.dp.toPx() }
+    val thin = with(density) { CellLineWidth.toPx() }
+    val thick = with(density) { BoxLineWidth.toPx() }
     val radius = with(density) { cornerRadius.toPx() }
     Canvas(modifier) {
         val step = size.width / SIZE
@@ -160,6 +160,13 @@ private fun GridLines(colors: SudokuColors, cornerRadius: Dp, modifier: Modifier
 }
 
 private val GridCornerRadius = 14.dp
+
+/**
+ * Cell separators are wide enough to read at a glance; box edges stay twice as heavy so the 3x3
+ * structure still dominates.
+ */
+private val CellLineWidth = 1.5.dp
+private val BoxLineWidth = 3.dp
 
 /** Digit height as a fraction of the cell, sized so a filled board reads at a glance. */
 private const val DigitScale = 0.78f
