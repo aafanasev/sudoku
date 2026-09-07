@@ -48,6 +48,20 @@ composeApp/src/commonMain/kotlin/net/afanasev/sudoku/
 All colours live in `ui/theme/SudokuColors.kt` as named tokens with light and dark palettes.
 No screen references a literal colour, so the whole look can be retuned in that one file.
 
+## Languages
+
+English and Russian, picked from the OS language with English as the fallback. Every player-facing
+string lives in `commonMain/composeResources/values/strings.xml`, translated in `values-ru/`, and is
+read through the generated `net.afanasev.sudoku.resources.Res` accessors.
+
+Adding a language means a new `values-<code>/strings.xml` plus the code in two platform manifests:
+`androidMain/res/xml/locales_config.xml` and `CFBundleLocalizations` in `iosApp/iosApp/Info.plist`.
+iOS resolves the app's language against that plist, so a language missing there is never offered.
+
+Counts that inflect go through `<plurals>`; Russian needs `one`, `few` and `many` where English needs
+only `one` and `other`. Difficulty names are mapped in `ui/DifficultyLabel.kt` rather than stored on
+the engine enum, and analytics reports the enum constant so reports do not split by locale.
+
 ## Build and run
 
 Requires JDK 17 (`JAVA_HOME=$(/usr/libexec/java_home -v 17)`).

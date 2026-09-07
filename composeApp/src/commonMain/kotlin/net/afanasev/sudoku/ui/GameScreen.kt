@@ -24,11 +24,15 @@ import net.afanasev.sudoku.game.GameState
 import net.afanasev.sudoku.game.MAX_MISTAKES
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
+import net.afanasev.sudoku.resources.Res
+import net.afanasev.sudoku.resources.game_generating
+import net.afanasev.sudoku.resources.game_mistakes
 import net.afanasev.sudoku.ui.components.ActionBar
 import net.afanasev.sudoku.ui.components.BackIcon
 import net.afanasev.sudoku.ui.components.NumberPad
 import net.afanasev.sudoku.ui.components.SudokuGrid
 import net.afanasev.sudoku.ui.theme.SudokuTheme
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun GameScreen(
@@ -97,7 +101,7 @@ private fun GameHeader(game: GameState, onExit: () -> Unit) {
                 BackIcon(colors.accent)
             }
             Text(
-                text = game.puzzle.difficulty.label,
+                text = game.puzzle.difficulty.label(),
                 color = colors.onSurface,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Medium,
@@ -109,7 +113,7 @@ private fun GameHeader(game: GameState, onExit: () -> Unit) {
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(
-                text = "Mistakes ${game.mistakes}/$MAX_MISTAKES",
+                text = stringResource(Res.string.game_mistakes, game.mistakes, MAX_MISTAKES),
                 color = if (game.mistakes > 0) colors.mistake else colors.muted,
                 fontSize = 14.sp,
             )
@@ -128,6 +132,6 @@ private fun GeneratingIndicator(modifier: Modifier = Modifier) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         CircularProgressIndicator(color = colors.accent)
         Spacer(Modifier.height(16.dp))
-        Text("Generating puzzle", color = colors.muted, fontSize = 14.sp)
+        Text(stringResource(Res.string.game_generating), color = colors.muted, fontSize = 14.sp)
     }
 }

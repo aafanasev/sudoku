@@ -1,0 +1,45 @@
+<resources>
+
+    <string name="app_name">Судоку</string>
+
+    <!-- Main menu -->
+    <string name="menu_continue">Продолжить</string>
+    <string name="menu_new_game">Новая игра</string>
+    <string name="menu_start">Начать</string>
+    <string name="stats_best_time">Лучшее время</string>
+    <string name="stats_games_played">Сыграно партий</string>
+    <string name="stats_games_won">Побед</string>
+
+    <!-- Difficulty picker -->
+    <string name="difficulty_sheet_title">Новая игра</string>
+    <string name="difficulty_easy">Лёгкий</string>
+    <string name="difficulty_medium">Средний</string>
+    <string name="difficulty_hard">Сложный</string>
+    <string name="difficulty_expert">Эксперт</string>
+    <!-- "Цифра" rather than "подсказка", which the game already uses for the hint action. -->
+    <plurals name="difficulty_givens">
+        <item quantity="one">%1$d цифра</item>
+        <item quantity="few">%1$d цифры</item>
+        <item quantity="many">%1$d цифр</item>
+        <item quantity="other">%1$d цифры</item>
+    </plurals>
+
+    <!-- Game -->
+    <string name="game_generating">Составляем судоку</string>
+    <string name="game_mistakes">Ошибки %1$d/%2$d</string>
+    <string name="action_undo">Отменить</string>
+    <string name="action_erase">Стереть</string>
+    <string name="action_hint">Подсказка  %1$d</string>
+
+    <!-- Result -->
+    <string name="result_solved">Решено</string>
+    <string name="result_out_of_mistakes">Ошибки закончились</string>
+    <string name="result_new_best_time">Новый рекорд</string>
+    <plurals name="result_mistakes_used">
+        <item quantity="one">Вы допустили %1$d ошибку</item>
+        <item quantity="few">Вы допустили все %1$d ошибки</item>
+        <item quantity="many">Вы допустили все %1$d ошибок</item>
+        <item quantity="other">Вы допустили все %1$d ошибки</item>
+    </plurals>
+    <string name="result_main_menu">Главное меню</string>
+</resources>

@@ -18,7 +18,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import net.afanasev.sudoku.resources.Res
+import net.afanasev.sudoku.resources.action_erase
+import net.afanasev.sudoku.resources.action_hint
+import net.afanasev.sudoku.resources.action_undo
 import net.afanasev.sudoku.ui.theme.SudokuTheme
+import org.jetbrains.compose.resources.stringResource
 
 /** Undo, Erase and Hint, each an icon above its label. */
 @Composable
@@ -37,21 +42,21 @@ fun ActionBar(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         ActionButton(
-            label = "Undo",
+            label = stringResource(Res.string.action_undo),
             enabled = canUndo,
             onClick = onUndo,
             modifier = Modifier.weight(1f),
             icon = { tint -> UndoIcon(tint) },
         )
         ActionButton(
-            label = "Erase",
+            label = stringResource(Res.string.action_erase),
             enabled = canErase,
             onClick = onErase,
             modifier = Modifier.weight(1f),
             icon = { tint -> EraseIcon(tint) },
         )
         ActionButton(
-            label = "Hint  $hintsRemaining",
+            label = stringResource(Res.string.action_hint, hintsRemaining),
             enabled = canUseHint,
             onClick = onHint,
             modifier = Modifier.weight(1f),

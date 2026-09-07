@@ -25,7 +25,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import net.afanasev.sudoku.engine.Difficulty
+import net.afanasev.sudoku.resources.Res
+import net.afanasev.sudoku.resources.difficulty_givens
+import net.afanasev.sudoku.resources.difficulty_sheet_title
+import net.afanasev.sudoku.ui.label
 import net.afanasev.sudoku.ui.theme.SudokuTheme
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Lets the player pick the level a new game is generated at.
@@ -57,7 +63,7 @@ fun DifficultySheet(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
-                text = "New game",
+                text = stringResource(Res.string.difficulty_sheet_title),
                 color = colors.onSurface,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
@@ -90,13 +96,13 @@ private fun DifficultyRow(difficulty: Difficulty, isSelected: Boolean, onClick: 
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = difficulty.label,
+            text = difficulty.label(),
             color = colors.onSurface,
             fontSize = 16.sp,
             fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
         )
         Text(
-            text = "${difficulty.targetGivens} clues",
+            text = pluralStringResource(Res.plurals.difficulty_givens, difficulty.targetGivens, difficulty.targetGivens),
             color = colors.muted,
             fontSize = 14.sp,
         )
