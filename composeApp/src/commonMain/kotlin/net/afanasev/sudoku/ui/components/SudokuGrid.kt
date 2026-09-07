@@ -161,12 +161,9 @@ private fun GridLines(colors: SudokuColors, cornerRadius: Dp, modifier: Modifier
 
 private val GridCornerRadius = 14.dp
 
-/**
- * Cell separators are wide enough to read at a glance; box edges stay twice as heavy so the 3x3
- * structure still dominates.
- */
+/** Cell separators are wide enough to read at a glance; box edges stay heavier still. */
 private val CellLineWidth = 1.5.dp
-private val BoxLineWidth = 3.dp
+private val BoxLineWidth = 2.dp
 
 /** Digit height as a fraction of the cell, sized so a filled board reads at a glance. */
 private const val DigitScale = 0.78f
