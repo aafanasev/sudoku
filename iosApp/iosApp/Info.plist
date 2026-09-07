@@ -13,5 +13,11 @@
 	</array>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
+	<!-- The app shows no ads, so Analytics has no use for the IDFA. Since Firebase 11 the plain
+	     FirebaseAnalytics product carries no IDFA support — that arrives only by also linking
+	     FirebaseAnalyticsIdentitySupport, which this target does not. This key is the belt to that
+	     brace: if the identity library is ever pulled in, collection still stays off. -->
+	<key>GOOGLE_ANALYTICS_ADID_COLLECTION_ENABLED</key>
+	<false/>
 </dict>
 </plist>
