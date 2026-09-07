@@ -21,7 +21,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import net.afanasev.sudoku.game.GameStatus
 import net.afanasev.sudoku.game.MAX_MISTAKES
+import net.afanasev.sudoku.resources.Res
+import net.afanasev.sudoku.resources.menu_new_game
+import net.afanasev.sudoku.resources.result_main_menu
+import net.afanasev.sudoku.resources.result_mistakes_used
+import net.afanasev.sudoku.resources.result_new_best_time
+import net.afanasev.sudoku.resources.result_out_of_mistakes
+import net.afanasev.sudoku.resources.result_solved
 import net.afanasev.sudoku.ui.theme.SudokuTheme
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun ResultScreen(
@@ -42,7 +51,7 @@ fun ResultScreen(
         verticalArrangement = Arrangement.Center,
     ) {
         Text(
-            text = if (hasWon) "Solved" else "Out of mistakes",
+            text = stringResource(if (hasWon) Res.string.result_solved else Res.string.result_out_of_mistakes),
             color = if (hasWon) colors.onSurface else colors.mistake,
             fontSize = 32.sp,
             fontWeight = FontWeight.Bold,
@@ -53,10 +62,14 @@ fun ResultScreen(
             Text(formatDuration(elapsedSeconds), color = colors.accent, fontSize = 48.sp, fontWeight = FontWeight.Light)
             if (isNewBestTime) {
                 Spacer(Modifier.height(8.dp))
-                Text("New best time", color = colors.revealed, fontSize = 15.sp)
+                Text(stringResource(Res.string.result_new_best_time), color = colors.revealed, fontSize = 15.sp)
             }
         } else {
-            Text("You used all $MAX_MISTAKES mistakes", color = colors.muted, fontSize = 15.sp)
+            Text(
+                text = pluralStringResource(Res.plurals.result_mistakes_used, MAX_MISTAKES, MAX_MISTAKES),
+                color = colors.muted,
+                fontSize = 15.sp,
+            )
         }
 
         Spacer(Modifier.height(48.dp))
@@ -66,7 +79,7 @@ fun ResultScreen(
             shape = RoundedCornerShape(14.dp),
             colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.onAccent),
         ) {
-            Text("New Game", fontSize = 16.sp)
+            Text(stringResource(Res.string.menu_new_game), fontSize = 16.sp)
         }
         Spacer(Modifier.height(12.dp))
         OutlinedButton(
@@ -74,7 +87,7 @@ fun ResultScreen(
             modifier = Modifier.fillMaxWidth().height(52.dp),
             shape = RoundedCornerShape(14.dp),
         ) {
-            Text("Main Menu", fontSize = 16.sp, color = colors.onSurface)
+            Text(stringResource(Res.string.result_main_menu), fontSize = 16.sp, color = colors.onSurface)
         }
     }
 }

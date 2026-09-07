@@ -27,8 +27,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import net.afanasev.sudoku.data.Stats
 import net.afanasev.sudoku.engine.Difficulty
+import net.afanasev.sudoku.resources.Res
+import net.afanasev.sudoku.resources.app_name
+import net.afanasev.sudoku.resources.menu_continue
+import net.afanasev.sudoku.resources.menu_new_game
+import net.afanasev.sudoku.resources.menu_start
+import net.afanasev.sudoku.resources.stats_best_time
+import net.afanasev.sudoku.resources.stats_games_played
+import net.afanasev.sudoku.resources.stats_games_won
 import net.afanasev.sudoku.ui.components.DifficultySheet
 import net.afanasev.sudoku.ui.theme.SudokuTheme
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun MainMenuScreen(
@@ -49,7 +58,7 @@ fun MainMenuScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text("Sudoku", color = colors.onSurface, fontSize = 42.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(Res.string.app_name), color = colors.onSurface, fontSize = 42.sp, fontWeight = FontWeight.Bold)
 
         Spacer(Modifier.height(44.dp))
         StatsCard(stats)
@@ -62,7 +71,7 @@ fun MainMenuScreen(
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.onAccent),
             ) {
-                Text("Continue", fontSize = 16.sp)
+                Text(stringResource(Res.string.menu_continue), fontSize = 16.sp)
             }
             Spacer(Modifier.height(12.dp))
             OutlinedButton(
@@ -70,7 +79,7 @@ fun MainMenuScreen(
                 modifier = Modifier.fillMaxWidth().height(52.dp),
                 shape = RoundedCornerShape(14.dp),
             ) {
-                Text("New Game", fontSize = 16.sp, color = colors.onSurface)
+                Text(stringResource(Res.string.menu_new_game), fontSize = 16.sp, color = colors.onSurface)
             }
         } else {
             Button(
@@ -79,7 +88,7 @@ fun MainMenuScreen(
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.onAccent),
             ) {
-                Text("Start", fontSize = 16.sp)
+                Text(stringResource(Res.string.menu_start), fontSize = 16.sp)
             }
         }
     }
@@ -107,9 +116,9 @@ private fun StatsCard(stats: Stats) {
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        StatRow("Best time", stats.bestTimeSeconds?.let(::formatDuration) ?: "--")
-        StatRow("Games played", stats.gamesPlayed.toString())
-        StatRow("Games won", stats.gamesWon.toString())
+        StatRow(stringResource(Res.string.stats_best_time), stats.bestTimeSeconds?.let(::formatDuration) ?: NoValue)
+        StatRow(stringResource(Res.string.stats_games_played), stats.gamesPlayed.toString())
+        StatRow(stringResource(Res.string.stats_games_won), stats.gamesWon.toString())
     }
 }
 
@@ -121,3 +130,6 @@ private fun StatRow(label: String, value: String) {
         Text(value, color = colors.onSurface, fontSize = 15.sp, fontWeight = FontWeight.Medium)
     }
 }
+
+/** Stands in for a statistic the player has not set yet; typography, not language. */
+private const val NoValue = "--"

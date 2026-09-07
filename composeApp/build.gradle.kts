@@ -19,6 +19,12 @@ sekret {
     annotations = listOf("net.afanasev.sudoku.Secret")
 }
 
+// Strings live in commonMain/composeResources; the generated accessors are internal to this
+// module and namespaced so they do not collide with the Android R class.
+compose.resources {
+    packageOfResClass = "net.afanasev.sudoku.resources"
+}
+
 kotlin {
     androidTarget {
         compilerOptions {

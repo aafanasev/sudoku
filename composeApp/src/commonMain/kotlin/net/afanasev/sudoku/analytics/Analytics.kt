@@ -31,15 +31,18 @@ sealed class AnalyticsEvent(
     val parameters: Map<String, AnalyticsValue>,
 ) {
 
+    // Difficulty is reported as its enum constant, not its player-facing name: the latter is
+    // translated, and a report split across locales cannot be aggregated.
+
     data class GameStarted(val difficulty: Difficulty) : AnalyticsEvent(
         name = "game_started",
-        parameters = mapOf(PARAM_DIFFICULTY to AnalyticsValue.Text(difficulty.label)),
+        parameters = mapOf(PARAM_DIFFICULTY to AnalyticsValue.Text(difficulty.name)),
     )
 
     /** Distinct from [GameStarted]: a resumed game reports a duration the player did not just spend. */
     data class GameResumed(val difficulty: Difficulty) : AnalyticsEvent(
         name = "game_resumed",
-        parameters = mapOf(PARAM_DIFFICULTY to AnalyticsValue.Text(difficulty.label)),
+        parameters = mapOf(PARAM_DIFFICULTY to AnalyticsValue.Text(difficulty.name)),
     )
 
     data class GameWon(
@@ -50,7 +53,7 @@ sealed class AnalyticsEvent(
     ) : AnalyticsEvent(
         name = "game_won",
         parameters = mapOf(
-            PARAM_DIFFICULTY to AnalyticsValue.Text(difficulty.label),
+            PARAM_DIFFICULTY to AnalyticsValue.Text(difficulty.name),
             PARAM_DURATION_SECONDS to AnalyticsValue.Count(elapsedSeconds.toLong()),
             PARAM_HINTS_USED to AnalyticsValue.Count(hintsUsed.toLong()),
             PARAM_MISTAKES to AnalyticsValue.Count(mistakes.toLong()),
@@ -64,7 +67,7 @@ sealed class AnalyticsEvent(
     ) : AnalyticsEvent(
         name = "game_lost",
         parameters = mapOf(
-            PARAM_DIFFICULTY to AnalyticsValue.Text(difficulty.label),
+            PARAM_DIFFICULTY to AnalyticsValue.Text(difficulty.name),
             PARAM_DURATION_SECONDS to AnalyticsValue.Count(elapsedSeconds.toLong()),
             PARAM_HINTS_USED to AnalyticsValue.Count(hintsUsed.toLong()),
         ),

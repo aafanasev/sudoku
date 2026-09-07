@@ -1,0 +1,4 @@
+<resources>
+    <!-- The launcher label. In-app strings live in commonMain/composeResources instead. -->
+    <string name="app_name">Судоку</string>
+</resources>
