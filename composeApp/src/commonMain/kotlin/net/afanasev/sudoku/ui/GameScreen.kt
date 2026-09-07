@@ -33,7 +33,7 @@ import net.afanasev.sudoku.ui.theme.SudokuTheme
 @Composable
 fun GameScreen(
     state: GameScreenState,
-    onCellClick: (Int) -> Unit,
+    onCellSelect: (Int) -> Unit,
     onDigitClick: (Int) -> Unit,
     onUndo: () -> Unit,
     onErase: () -> Unit,
@@ -51,14 +51,14 @@ fun GameScreen(
         if (game == null) {
             GeneratingIndicator(Modifier.align(Alignment.Center))
         } else {
-            // Header, board and controls are spread apart, which keeps the board optically centred
-            // on tall screens and the keypad within thumb reach.
+            // Everything stacks from the top: the keypad sits directly under the board rather than
+            // at the foot of the screen, so board and keys stay in reach of one hand.
             Column(
                 Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 GameHeader(game, onExit)
-                SudokuGrid(game = game, onCellClick = onCellClick)
+                SudokuGrid(game = game, onCellSelect = onCellSelect)
                 Column {
                     ActionBar(
                         canUndo = game.canUndo,

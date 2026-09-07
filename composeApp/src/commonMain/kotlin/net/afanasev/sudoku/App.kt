@@ -112,7 +112,7 @@ private fun GameRoute(
         } else {
             GameScreen(
                 state = state,
-                onCellClick = viewModel::onCellSelected,
+                onCellSelect = viewModel::onCellSelected,
                 onDigitClick = viewModel::onDigitEntered,
                 onUndo = viewModel::onUndo,
                 onErase = viewModel::onErase,
