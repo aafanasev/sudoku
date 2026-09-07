@@ -33,7 +33,7 @@ import net.afanasev.sudoku.ui.theme.SudokuTheme
 @Composable
 fun GameScreen(
     state: GameScreenState,
-    onCellClick: (Int) -> Unit,
+    onCellSelect: (Int) -> Unit,
     onDigitClick: (Int) -> Unit,
     onUndo: () -> Unit,
     onErase: () -> Unit,
@@ -58,7 +58,7 @@ fun GameScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 GameHeader(game, onExit)
-                SudokuGrid(game = game, onCellClick = onCellClick)
+                SudokuGrid(game = game, onCellSelect = onCellSelect)
                 Column {
                     ActionBar(
                         canUndo = game.canUndo,

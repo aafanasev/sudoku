@@ -1,18 +1,18 @@
 package net.afanasev.sudoku.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -21,7 +21,14 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerInputScope
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -44,7 +51,7 @@ import net.afanasev.sudoku.ui.theme.SudokuTheme
 @Composable
 fun SudokuGrid(
     game: GameState,
-    onCellClick: (Int) -> Unit,
+    onCellSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = SudokuTheme.colors
@@ -53,6 +60,7 @@ fun SudokuGrid(
             .aspectRatio(1f)
             .clip(RoundedCornerShape(GridCornerRadius))
             .background(colors.cell)
+            .pointerInput(Unit) { selectCellUnderPointer(onCellSelect) }
     ) {
         val digitSize = with(LocalDensity.current) { (maxWidth / SIZE * DigitScale).toSp() }
         Column(Modifier.fillMaxSize()) {
@@ -65,7 +73,7 @@ fun SudokuGrid(
                             index = index,
                             digitSize = digitSize,
                             colors = colors,
-                            onClick = { onCellClick(index) },
+                            onSelect = { onCellSelect(index) },
                             modifier = Modifier.weight(1f).fillMaxHeight(),
                         )
                     }
@@ -76,25 +84,27 @@ fun SudokuGrid(
     }
 }
 
+/**
+ * A single cell. Touch is handled by the board rather than here, so the cell only declares what it
+ * is worth to a screen reader.
+ */
 @Composable
 private fun CellView(
     game: GameState,
     index: Int,
     digitSize: TextUnit,
     colors: SudokuColors,
-    onClick: () -> Unit,
+    onSelect: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
     Box(
         modifier
             .background(cellBackground(game, index, colors))
-            .selectable(
-                selected = game.selectedIndex == index,
-                interactionSource = interactionSource,
-                indication = null,
-                onClick = onClick,
-            ),
+            .semantics {
+                role = Role.Button
+                selected = game.selectedIndex == index
+                onClick { onSelect(); true }
+            },
         contentAlignment = Alignment.Center,
     ) {
         val digit = game.cells[index]
@@ -130,6 +140,35 @@ private fun digitColor(game: GameState, index: Int, colors: SudokuColors): Color
 
 private fun sharesUnit(index: Int, other: Int) =
     rowOf(index) == rowOf(other) || colOf(index) == colOf(other) || boxOf(index) == boxOf(other)
+
+/**
+ * Selection follows the finger: pressing selects the cell under it, and dragging carries the
+ * selection across the board without lifting. The whole board handles this instead of each cell,
+ * because a cell that claimed its own taps would swallow the drag at the first boundary it crossed.
+ */
+private suspend fun PointerInputScope.selectCellUnderPointer(onCellSelect: (Int) -> Unit) {
+    awaitEachGesture {
+        val down = awaitFirstDown()
+        var selected = cellIndexAt(down.position)
+        selected?.let(onCellSelect)
+        drag(down.id) { change ->
+            val index = cellIndexAt(change.position)
+            if (index != null && index != selected) {
+                selected = index
+                onCellSelect(index)
+            }
+            change.consume()
+        }
+    }
+}
+
+/** The cell containing [position], or null when the finger has strayed off the board. */
+private fun PointerInputScope.cellIndexAt(position: Offset): Int? {
+    val col = (position.x * SIZE / size.width).toInt()
+    val row = (position.y * SIZE / size.height).toInt()
+    if (row !in 0 until SIZE || col !in 0 until SIZE) return null
+    return row * SIZE + col
+}
 
 @Composable
 private fun GridLines(colors: SudokuColors, cornerRadius: Dp, modifier: Modifier = Modifier) {
