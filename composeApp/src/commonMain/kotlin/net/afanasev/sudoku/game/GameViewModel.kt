@@ -36,6 +36,14 @@ class GameViewModel(
     private val _state = MutableStateFlow(GameScreenState())
     val state: StateFlow<GameScreenState> = _state.asStateFlow()
 
+    private val _difficulty = MutableStateFlow(Difficulty.HARD)
+
+    /**
+     * The level new games are generated at. Remembered so that finishing a round and starting
+     * another keeps the player on the level they chose, without asking again.
+     */
+    val difficulty: StateFlow<Difficulty> = _difficulty.asStateFlow()
+
     /**
      * The clock only advances while the game is on screen. Without this the Android process would
      * keep counting in the background, while a suspended iOS app would not — the same game would be
@@ -63,7 +71,8 @@ class GameViewModel(
         saveProgress()
     }
 
-    fun startNewGame(difficulty: Difficulty = Difficulty.HARD) {
+    fun startNewGame(difficulty: Difficulty = _difficulty.value) {
+        _difficulty.value = difficulty
         _state.value = GameScreenState(isGenerating = true)
         viewModelScope.launch {
             val puzzle = withContext(Dispatchers.Default) { generator.generate(difficulty) }
@@ -75,12 +84,14 @@ class GameViewModel(
     }
 
     /** Restores the stored game, falling back to a fresh one if there is nothing to restore. */
-    fun resumeSavedGame(difficulty: Difficulty = Difficulty.HARD) {
+    fun resumeSavedGame() {
         val saved = storage.loadSavedGame()
         if (saved == null) {
-            startNewGame(difficulty)
+            startNewGame()
         } else {
             val game = saved.toGameState()
+            // A resumed round also sets the level, so a rematch after it stays where the player was.
+            _difficulty.value = game.puzzle.difficulty
             _state.value = GameScreenState(game = game)
             analytics.log(AnalyticsEvent.GameResumed(game.puzzle.difficulty))
         }

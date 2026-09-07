@@ -15,6 +15,10 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -23,16 +27,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import net.afanasev.sudoku.data.Stats
 import net.afanasev.sudoku.engine.Difficulty
+import net.afanasev.sudoku.ui.components.DifficultySheet
 import net.afanasev.sudoku.ui.theme.SudokuTheme
 
 @Composable
 fun MainMenuScreen(
     stats: Stats,
     hasSavedGame: Boolean,
+    difficulty: Difficulty,
     onContinue: () -> Unit,
-    onNewGame: () -> Unit,
+    onNewGame: (Difficulty) -> Unit,
 ) {
     val colors = SudokuTheme.colors
+    var isPickingDifficulty by remember { mutableStateOf(false) }
+
     Column(
         Modifier
             .fillMaxSize()
@@ -42,8 +50,6 @@ fun MainMenuScreen(
         verticalArrangement = Arrangement.Center,
     ) {
         Text("Sudoku", color = colors.onSurface, fontSize = 42.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(6.dp))
-        Text(Difficulty.HARD.label, color = colors.muted, fontSize = 15.sp)
 
         Spacer(Modifier.height(44.dp))
         StatsCard(stats)
@@ -60,7 +66,7 @@ fun MainMenuScreen(
             }
             Spacer(Modifier.height(12.dp))
             OutlinedButton(
-                onClick = onNewGame,
+                onClick = { isPickingDifficulty = true },
                 modifier = Modifier.fillMaxWidth().height(52.dp),
                 shape = RoundedCornerShape(14.dp),
             ) {
@@ -68,7 +74,7 @@ fun MainMenuScreen(
             }
         } else {
             Button(
-                onClick = onNewGame,
+                onClick = { isPickingDifficulty = true },
                 modifier = Modifier.fillMaxWidth().height(52.dp),
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.onAccent),
@@ -76,6 +82,17 @@ fun MainMenuScreen(
                 Text("Start", fontSize = 16.sp)
             }
         }
+    }
+
+    if (isPickingDifficulty) {
+        DifficultySheet(
+            selected = difficulty,
+            onSelect = { chosen ->
+                isPickingDifficulty = false
+                onNewGame(chosen)
+            },
+            onDismiss = { isPickingDifficulty = false },
+        )
     }
 }
 
