@@ -56,14 +56,16 @@ fun App() {
                         // Re-read on every entry so a finished game is reflected immediately.
                         stats = remember { storage.loadStats() },
                         hasSavedGame = remember { storage.hasSavedGame },
+                        // Pre-selects the level the player last played in the picker.
+                        difficulty = viewModel.difficulty.collectAsState().value,
                         // The game is prepared here rather than on arrival, so the route never composes
                         // against the previous round's state and flashes its ResultScreen.
                         onContinue = {
                             viewModel.resumeSavedGame()
                             screen = Screen.Game
                         },
-                        onNewGame = {
-                            viewModel.startNewGame()
+                        onNewGame = { difficulty ->
+                            viewModel.startNewGame(difficulty)
                             screen = Screen.Game
                         },
                     )

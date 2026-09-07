@@ -11,4 +11,5 @@ enum class Difficulty(val label: String, val targetGivens: Int, val techniqueRan
     MEDIUM("Medium", targetGivens = 34, techniqueRanks = Technique.HIDDEN_SINGLE.rank..Technique.NAKED_PAIR.rank),
     HARD("Hard", targetGivens = 28, techniqueRanks = Technique.LOCKED_CANDIDATES.rank..Technique.X_WING.rank),
     EXPERT("Expert", targetGivens = 24, techniqueRanks = Technique.HIDDEN_PAIR.rank..Technique.X_WING.rank),
+    EXTREME("Extreme", targetGivens = 20, techniqueRanks = Technique.NAKED_TRIPLE.rank..Technique.X_WING.rank),
 }
