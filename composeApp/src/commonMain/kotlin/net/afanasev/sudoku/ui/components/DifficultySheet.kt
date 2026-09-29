@@ -16,7 +16,9 @@ import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -24,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 import net.afanasev.sudoku.engine.Difficulty
 import net.afanasev.sudoku.resources.Res
 import net.afanasev.sudoku.resources.difficulty_givens
@@ -38,6 +41,9 @@ import org.jetbrains.compose.resources.stringResource
  *
  * The rows are driven by [Difficulty.entries], so a level added to the engine shows up here without
  * a second list to keep in step.
+ *
+ * Picking a level slides the sheet away before [onSelect] runs, so the sheet is gone by the time the
+ * caller navigates; dropping it from composition instead would make it vanish mid-transition.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -47,8 +53,11 @@ fun DifficultySheet(
     onDismiss: () -> Unit,
 ) {
     val colors = SudokuTheme.colors
+    val sheetState = rememberModalBottomSheetState()
+    val scope = rememberCoroutineScope()
     ModalBottomSheet(
         onDismissRequest = onDismiss,
+        sheetState = sheetState,
         containerColor = colors.surface,
         dragHandle = { BottomSheetDefaults.DragHandle(color = colors.muted) },
     ) {
@@ -74,7 +83,12 @@ fun DifficultySheet(
                 DifficultyRow(
                     difficulty = difficulty,
                     isSelected = difficulty == selected,
-                    onClick = { onSelect(difficulty) },
+                    onClick = {
+                        scope.launch {
+                            sheetState.hide()
+                            onSelect(difficulty)
+                        }
+                    },
                 )
             }
         }
