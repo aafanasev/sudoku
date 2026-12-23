@@ -3,7 +3,7 @@
 # Sudoku
 
 **https://sudoku.afanasev.net**: an endless Sudoku game for the browser, in English and Russian.
-Puzzles are generated on the player's device, so there are no bundled levels and no server.
+Puzzles are generated on the player's device, so there are no bundled levels.
 
 ## Rules
 
@@ -39,13 +39,25 @@ automatically. `docs/` is replaced by every build, so files that must be on the 
 ```
 src/engine/      generator, solvers, difficulty levels (no UI)
 src/game/        game state and rules, keyboard, the hook that runs a game
-src/lib/         saved game and statistics in localStorage
+src/lib/         saved game and statistics in localStorage, analytics
 src/components/  screens and their parts
 src/constants/   all player-facing text, in English and Russian
 ```
 
 All colours are tokens at the top of `src/index.css`, with a light and a dark value each. The theme
 and the language follow the player's system.
+
+### Analytics
+
+The live site reports to Firebase Analytics and Performance Monitoring. The SDK loads after the page
+has, and the game works without it. Performance Monitoring records page loads and network requests
+on its own. The game's own events are in `src/lib/analytics.ts`:
+
+| Event                          | Parameters                                                 |
+| ------------------------------ | ---------------------------------------------------------- |
+| `game_started`, `game_resumed` | `difficulty`                                               |
+| `game_won`, `game_lost`        | `difficulty`, `duration_seconds`, `hints_used`, `mistakes` |
+| `hint_used`                    | `hints_remaining`                                          |
 
 ### Puzzle generation
 

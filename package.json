@@ -1,6 +1,6 @@
 {
   "name": "sudoku",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,6 +13,7 @@
     "pack": "npm run fix && npm test && npm version minor --no-git-tag-version && npm run build && rm -rf docs && mv build docs"
   },
   "dependencies": {
+    "firebase": "^13.5.1",
     "preact": "^11.3.0"
   },
   "devDependencies": {

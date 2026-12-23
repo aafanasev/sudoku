@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks'
 import { Difficulty } from '../engine/difficulty'
 import { requestPuzzle } from '../engine/requestPuzzle'
+import { logGameResumed, logGameStarted, logOutcome } from '../lib/analytics'
 import {
   clearSavedGame,
   loadSavedGame,
@@ -49,6 +50,7 @@ export const useGame = (isOnScreen: boolean) => {
       if (request !== lastRequest.current) return
       const started = newGame(puzzle)
       persist(started)
+      logGameStarted(started)
       show(started)
     },
     [show],
@@ -61,6 +63,7 @@ export const useGame = (isOnScreen: boolean) => {
     lastRequest.current++
     setDifficulty(saved.puzzle.difficulty)
     show(saved)
+    logGameResumed(saved)
     return true
   }, [show])
 
@@ -71,6 +74,7 @@ export const useGame = (isOnScreen: boolean) => {
       const after = action(before)
       if (after === before) return
       persist(after)
+      logOutcome(before, after)
       show(after)
     },
     [show],
