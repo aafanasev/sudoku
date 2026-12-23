@@ -1,0 +1,180 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Every colour the game draws, named by role. Components only use these tokens
+   (see tailwind.config.js), so the whole look is retuned here. */
+:root {
+  color-scheme: light dark;
+  --background: #f4f6f9;
+  --surface: #ffffff;
+  --on-surface: #1b1d21;
+  --muted: #878e99;
+  --accent: #3d6df0;
+  --on-accent: #ffffff;
+  --outline: #dce0e6;
+  --outline-strong: #2e3238;
+  --cell: #ffffff;
+  --cell-peer: #edf1f8;
+  --cell-same-digit: #dbe5fb;
+  --cell-selected: #c3d6fa;
+  --cell-mistake: #fbe3e3;
+  --given: #1b1d21;
+  --entered: #3d6df0;
+  --revealed: #129c75;
+  --mistake: #d6453d;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0f1114;
+    --surface: #171a1f;
+    --on-surface: #e7e9ec;
+    --muted: #7b828c;
+    --accent: #6e97f5;
+    --on-accent: #0f1114;
+    --outline: #323841;
+    --outline-strong: #525963;
+    --cell: #171a1f;
+    --cell-peer: #2b323c;
+    --cell-same-digit: #32496b;
+    --cell-selected: #41618c;
+    --cell-mistake: #3b2022;
+    --given: #e7e9ec;
+    --entered: #6e97f5;
+    --revealed: #33c79b;
+    --mistake: #ee645c;
+  }
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  /* Stops iOS taking fast taps on two keys as a double tap that zooms. */
+  touch-action: manipulation;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--on-surface);
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@layer components {
+  .screen {
+    @apply mx-auto flex min-h-full flex-col;
+    padding-top: calc(1.5rem + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* The board is as wide as the screen allows, up to 30rem, and gives way on
+     short windows so that the keypad under it stays in view. The digits are
+     sized from it. */
+  .game {
+    --board: max(17rem, min(100vw - 12px, 30rem, (100vh - 14.75rem) / 1.19));
+    width: var(--board);
+  }
+
+  .board-digit {
+    font-size: calc(var(--board) / 9 * 0.78);
+    line-height: 1;
+  }
+
+  .key-digit {
+    font-size: calc(var(--board) * 0.105);
+    line-height: 1.13;
+  }
+
+  .button {
+    @apply h-[52px] w-full rounded-[14px] text-base transition-opacity active:opacity-70;
+  }
+
+  .button-primary {
+    @apply button bg-accent text-on-accent;
+  }
+
+  .button-secondary {
+    @apply button border border-muted text-on-surface;
+  }
+
+  .sheet {
+    @apply m-0 mx-auto mt-auto w-full max-w-[30rem] rounded-t-[28px] bg-surface p-5 text-on-surface;
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+    animation: sheet-in 0.25s ease-out;
+  }
+
+  .sheet::backdrop {
+    background: rgb(0 0 0 / 0.4);
+    animation: fade-in 0.25s ease-out;
+  }
+
+  .enter-forward {
+    animation: slide-from-right 0.28s ease-out;
+  }
+
+  .enter-back {
+    animation: slide-from-left 0.28s ease-out;
+  }
+
+  .enter-fade {
+    animation: fade-through 0.22s ease-out;
+  }
+}
+
+/* Room for the level picker to float once the window is wider than it. */
+@media (min-width: 640px) {
+  .sheet {
+    margin-bottom: auto;
+    border-radius: 28px;
+  }
+}
+
+@keyframes slide-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(30%);
+  }
+}
+
+@keyframes slide-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-30%);
+  }
+}
+
+@keyframes fade-through {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .sheet::backdrop,
+  .enter-forward,
+  .enter-back,
+  .enter-fade {
+    animation: none;
+  }
+}

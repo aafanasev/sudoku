@@ -1,0 +1,67 @@
+import { useEffect, useRef } from 'preact/hooks'
+import { GameScreen } from './components/GameScreen'
+import { MainMenu } from './components/MainMenu'
+import { ResultScreen } from './components/ResultScreen'
+import { Difficulty } from './engine/difficulty'
+import { useGame } from './game/useGame'
+import { useScreen } from './useScreen'
+
+export const App = () => {
+  const { screen, openGame, openMenu } = useScreen()
+  const { game, difficulty, start, resume, play } = useGame(screen === 'game')
+  const isFirstScreen = useRef(true)
+  const isGenerating = useRef(false)
+
+  // The game screen can open without a game: after a reload, or by a link.
+  useEffect(() => {
+    if (screen === 'game' && !game && !isGenerating.current && !resume()) {
+      openMenu()
+    }
+    isFirstScreen.current = false
+  }, [screen])
+
+  const startGame = async (level: Difficulty) => {
+    isGenerating.current = true
+    await start(level)
+    isGenerating.current = false
+  }
+
+  if (screen === 'menu') {
+    return (
+      <MainMenu
+        key="menu"
+        animation={isFirstScreen.current ? '' : 'enter-back'}
+        difficulty={difficulty}
+        onContinue={() => {
+          if (resume()) openGame()
+        }}
+        onNewGame={(level) => {
+          startGame(level)
+          openGame()
+        }}
+      />
+    )
+  }
+
+  if (game && game.status !== 'playing') {
+    return (
+      <ResultScreen
+        key="result"
+        hasWon={game.status === 'won'}
+        elapsedSeconds={game.elapsedSeconds}
+        onNewGame={() => startGame(difficulty)}
+        onMainMenu={openMenu}
+      />
+    )
+  }
+
+  return (
+    <GameScreen
+      key="game"
+      animation={isFirstScreen.current ? '' : 'enter-forward'}
+      game={game}
+      onPlay={play}
+      onExit={openMenu}
+    />
+  )
+}
