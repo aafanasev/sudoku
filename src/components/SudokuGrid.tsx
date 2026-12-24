@@ -38,13 +38,14 @@ const GridLines = () => {
       <svg
         aria-hidden="true"
         viewBox={`0 0 ${SIZE} ${SIZE}`}
+        shape-rendering="crispEdges"
         className="pointer-events-none absolute inset-0 h-full w-full"
       >
         <path
           d={path(lines.filter((line) => !isBoxEdge(line)))}
           vector-effect="non-scaling-stroke"
           className="stroke-outline"
-          stroke-width="1.5"
+          stroke-width="1"
         />
         <path
           d={path(lines.filter(isBoxEdge))}
@@ -53,7 +54,7 @@ const GridLines = () => {
           stroke-width="2"
         />
       </svg>
-      <div className="pointer-events-none absolute inset-0 rounded-[14px] border-2 border-outline-strong" />
+      <div className="pointer-events-none absolute inset-0 border-2 border-outline-strong" />
     </>
   )
 }
@@ -78,7 +79,7 @@ export const SudokuGrid = ({ game, onSelect }: Props) => {
       ref={board}
       role="grid"
       aria-label={strings.board}
-      className="relative w-full cursor-pointer touch-none select-none overflow-hidden rounded-[14px] bg-cell"
+      className="relative w-full cursor-pointer touch-none select-none overflow-hidden bg-cell"
       style={{ height: 'var(--board)' }}
       onPointerDown={(event) => {
         event.currentTarget.setPointerCapture(event.pointerId)
