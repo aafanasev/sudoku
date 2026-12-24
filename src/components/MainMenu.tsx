@@ -4,6 +4,7 @@ import { Difficulty } from '../engine/difficulty'
 import { formatDuration } from '../lib/formatDuration'
 import { loadSavedGame, loadStats } from '../lib/storage'
 import { DifficultySheet } from './DifficultySheet'
+import { ThemePicker } from './ThemePicker'
 
 type Props = {
   animation: string
@@ -67,6 +68,8 @@ export const MainMenu = ({
       >
         {hasSavedGame ? strings.newGame : strings.start}
       </button>
+
+      <ThemePicker />
 
       {isPickingDifficulty && (
         <DifficultySheet

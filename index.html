@@ -38,6 +38,22 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
     <link rel="manifest" href="/manifest.json" />
     <title>Sudoku</title>
+    <script>
+      // Sets the theme before the first paint, so that a dark page never
+      // flashes white. src/lib/theme.ts takes over from here.
+      ;(function () {
+        var theme
+        try {
+          theme = JSON.parse(localStorage.getItem('theme'))
+        } catch (error) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = matchMedia('(prefers-color-scheme: dark)').matches
+            ? 'dark'
+            : 'light'
+        }
+        document.documentElement.dataset.theme = theme
+      })()
+    </script>
   </head>
   <body>
     <noscript>Sudoku needs JavaScript to run.</noscript>

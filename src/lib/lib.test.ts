@@ -7,10 +7,13 @@ import {
   clearSavedGame,
   loadSavedGame,
   loadStats,
+  loadTheme,
   recordLoss,
   recordWin,
   saveGame,
+  saveTheme,
 } from './storage'
+import { resolveTheme } from './theme'
 
 beforeEach(() => {
   const items = new Map<string, string>()
@@ -56,4 +59,16 @@ it('restores a saved game, and ignores one it cannot read', () => {
   expect(loadSavedGame()).toBeNull()
   localStorage.setItem('savedGame', 'not json')
   expect(loadSavedGame()).toBeNull()
+})
+
+it('follows the system theme until the player picks one', () => {
+  expect(loadTheme()).toBe('system')
+  saveTheme('dark')
+  expect(loadTheme()).toBe('dark')
+  localStorage.setItem('theme', '"sepia"')
+  expect(loadTheme()).toBe('system')
+  expect(resolveTheme('system', true)).toBe('dark')
+  expect(resolveTheme('system', false)).toBe('light')
+  expect(resolveTheme('light', true)).toBe('light')
+  expect(resolveTheme('dark', false)).toBe('dark')
 })

@@ -39,13 +39,14 @@ automatically. `docs/` is replaced by every build, so files that must be on the 
 ```
 src/engine/      generator, solvers, difficulty levels (no UI)
 src/game/        game state and rules, keyboard, the hook that runs a game
-src/lib/         saved game and statistics in localStorage, analytics
+src/lib/         saved game, statistics and theme in localStorage, analytics
 src/components/  screens and their parts
 src/constants/   all player-facing text, in English and Russian
 ```
 
 All colours are tokens at the top of `src/index.css`, with a light and a dark value each. The theme
-and the language follow the player's system.
+follows the player's system unless they pick light or dark in the main menu. The language always
+follows the system.
 
 ### Analytics
 

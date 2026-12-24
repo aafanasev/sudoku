@@ -3,9 +3,10 @@
 @tailwind utilities;
 
 /* Every colour the game draws, named by role. Components only use these tokens
-   (see tailwind.config.js), so the whole look is retuned here. */
+   (see tailwind.config.js), so the whole look is retuned here.
+   The data-theme attribute is set by index.html and src/lib/theme.ts. */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --background: #f4f6f9;
   --surface: #ffffff;
   --on-surface: #1b1d21;
@@ -25,26 +26,25 @@
   --mistake: #d6453d;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0f1114;
-    --surface: #171a1f;
-    --on-surface: #e7e9ec;
-    --muted: #7b828c;
-    --accent: #6e97f5;
-    --on-accent: #0f1114;
-    --outline: #323841;
-    --outline-strong: #525963;
-    --cell: #171a1f;
-    --cell-peer: #2b323c;
-    --cell-same-digit: #32496b;
-    --cell-selected: #41618c;
-    --cell-mistake: #3b2022;
-    --given: #e7e9ec;
-    --entered: #6e97f5;
-    --revealed: #33c79b;
-    --mistake: #ee645c;
-  }
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --background: #0f1114;
+  --surface: #171a1f;
+  --on-surface: #e7e9ec;
+  --muted: #7b828c;
+  --accent: #6e97f5;
+  --on-accent: #0f1114;
+  --outline: #323841;
+  --outline-strong: #525963;
+  --cell: #171a1f;
+  --cell-peer: #2b323c;
+  --cell-same-digit: #32496b;
+  --cell-selected: #41618c;
+  --cell-mistake: #3b2022;
+  --given: #e7e9ec;
+  --entered: #6e97f5;
+  --revealed: #33c79b;
+  --mistake: #ee645c;
 }
 
 html,

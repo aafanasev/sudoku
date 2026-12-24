@@ -4,6 +4,12 @@ import { GameState } from '../game/gameState'
 
 const STATS_KEY = 'stats'
 const GAME_KEY = 'savedGame'
+// Also read by the script in index.html.
+const THEME_KEY = 'theme'
+
+export const THEMES = ['system', 'light', 'dark'] as const
+
+export type Theme = (typeof THEMES)[number]
 
 /** Lifetime record shown on the main menu. */
 export type Stats = {
@@ -52,6 +58,14 @@ export const recordLoss = () => {
   const stats = loadStats()
   write(STATS_KEY, { ...stats, gamesPlayed: stats.gamesPlayed + 1 })
 }
+
+/** The player's theme, which is the system's until they pick another. */
+export const loadTheme = (): Theme => {
+  const saved = read(THEME_KEY)
+  return THEMES.find((theme) => theme === saved) ?? 'system'
+}
+
+export const saveTheme = (theme: Theme) => write(THEME_KEY, theme)
 
 const isGrid = (value: unknown) =>
   Array.isArray(value) && value.length === CELL_COUNT
