@@ -9,8 +9,6 @@ document.documentElement.lang = language
 document.title = strings.title
 startTheme()
 
-const root = document.getElementById('root')!
-root.replaceChildren() // the splash
-render(<App />, root)
+render(<App />, document.getElementById('root')!)
 
 startReporting()
