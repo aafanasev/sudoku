@@ -38,13 +38,14 @@ const GridLines = () => {
       <svg
         aria-hidden="true"
         viewBox={`0 0 ${SIZE} ${SIZE}`}
+        shape-rendering="crispEdges"
         className="pointer-events-none absolute inset-0 h-full w-full"
       >
         <path
           d={path(lines.filter((line) => !isBoxEdge(line)))}
           vector-effect="non-scaling-stroke"
           className="stroke-outline"
-          stroke-width="1.5"
+          stroke-width="1"
         />
         <path
           d={path(lines.filter(isBoxEdge))}
