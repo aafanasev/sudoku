@@ -3,9 +3,11 @@ import { App } from './App'
 import { language, strings } from './constants/strings'
 import './index.css'
 import { startReporting } from './lib/analytics'
+import { startTheme } from './lib/theme'
 
 document.documentElement.lang = language
 document.title = strings.title
+startTheme()
 
 render(<App />, document.getElementById('root')!)
 

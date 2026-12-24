@@ -1,4 +1,5 @@
 import { Difficulty } from '../engine/difficulty'
+import { Theme } from '../lib/storage'
 
 type Strings = {
   title: string
@@ -25,6 +26,8 @@ type Strings = {
   newBestTime: string
   mistakesUsed: (count: number) => string
   mainMenu: string
+  theme: string
+  themes: Record<Theme, string>
 }
 
 const en: Strings = {
@@ -57,6 +60,8 @@ const en: Strings = {
   newBestTime: 'New best time',
   mistakesUsed: (count) => `You used all ${count} mistakes`,
   mainMenu: 'Main Menu',
+  theme: 'Theme',
+  themes: { system: 'System', light: 'Light', dark: 'Dark' },
 }
 
 const russianPlurals = new Intl.PluralRules('ru')
@@ -105,6 +110,8 @@ const ru: Strings = {
   mistakesUsed: (count) =>
     `Вы допустили все ${count} ${russianPlural(count, 'ошибку', 'ошибки', 'ошибок')}`,
   mainMenu: 'Главное меню',
+  theme: 'Тема',
+  themes: { system: 'Системная', light: 'Светлая', dark: 'Тёмная' },
 }
 
 const LANGUAGES = { en, ru }
