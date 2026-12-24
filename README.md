@@ -48,17 +48,6 @@ All colours are tokens at the top of `src/index.css`, with a light and a dark va
 follows the player's system unless they pick light or dark in the main menu. The language always
 follows the system.
 
-### Splash screen
-
-`index.html` draws a splash that shows until the game has downloaded. The build puts the stylesheet
-inside the page, so the splash needs no second request.
-
-An iPhone opens a home screen app with a launch image, before it has the page. iOS wants one of
-exactly the screen's size, so there is one per iPhone size and theme in `public/splash/`, listed in
-`vite.config.js`. For a new size, add it to the list and save a screenshot of the splash, without
-its progress bar, under the matching name. iOS saves the launch image when the app is added to the
-home screen.
-
 ### Analytics
 
 The live site reports to Firebase Analytics and Performance Monitoring. The SDK loads after the page
