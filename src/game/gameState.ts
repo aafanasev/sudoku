@@ -19,6 +19,8 @@ export type GameState = {
   puzzle: Puzzle
   cells: number[]
   revealed: number[]
+  /** Cells the game has filled in by itself since the player tapped Finish. */
+  autoFilled: number[]
   selectedIndex: number | null
   mistakes: number
   hintsUsed: number
@@ -31,6 +33,7 @@ export const newGame = (puzzle: Puzzle): GameState => ({
   puzzle,
   cells: puzzle.givens,
   revealed: [],
+  autoFilled: [],
   selectedIndex: null,
   mistakes: 0,
   hintsUsed: 0,
@@ -85,7 +88,8 @@ const isObvious = (cells: number[], index: number) =>
  * The game is as good as won when there are no mistakes on the board and every
  * empty cell is obvious. Nothing is left to work out, only to fill in.
  */
-const isAsGoodAsWon = (game: GameState) =>
+export const canFinish = (game: GameState) =>
+  game.status === 'playing' &&
   CELLS.every((index) =>
     game.cells[index] === EMPTY
       ? isObvious(game.cells, index)
@@ -95,13 +99,9 @@ const isAsGoodAsWon = (game: GameState) =>
 const replacing = (cells: number[], index: number, value: number) =>
   cells.map((cell, i) => (i === index ? value : cell))
 
-/** Ends the game, or takes over the rest of it, once the board calls for it. */
-export const withResolvedStatus = (game: GameState): GameState => {
+const withResolvedStatus = (game: GameState): GameState => {
   if (game.mistakes >= MAX_MISTAKES) return { ...game, status: 'lost' }
   if (hintableCells(game).length === 0) return { ...game, status: 'won' }
-  if (isAsGoodAsWon(game)) {
-    return { ...game, status: 'finishing', selectedIndex: null }
-  }
   return game
 }
 
@@ -155,17 +155,17 @@ export const enterDigit = (game: GameState, digit: number): GameState => {
 export const erase = (game: GameState): GameState => {
   const index = game.selectedIndex
   if (index === null || !canErase(game)) return game
-  return withResolvedStatus({
+  return {
     ...game,
     cells: replacing(game.cells, index, EMPTY),
     history: [...game.history, { index, previousValue: game.cells[index] }],
-  })
+  }
 }
 
 export const undo = (game: GameState): GameState => {
   const last = game.history[game.history.length - 1]
   if (!last || !canUndo(game)) return game
-  return withResolvedStatus({
+  return {
     ...game,
     // A hint may have fixed this cell since the move, and it stays fixed.
     cells: isLocked(game, last.index)
@@ -173,7 +173,7 @@ export const undo = (game: GameState): GameState => {
       : replacing(game.cells, last.index, last.previousValue),
     selectedIndex: last.index,
     history: game.history.slice(0, -1),
-  })
+  }
 }
 
 /** Reveals one correct digit, in an empty cell or in one holding a mistake. */
@@ -193,14 +193,22 @@ export const revealHint = (
   })
 }
 
-/** Fills in the next obvious cell of a game that is finishing. */
+/** Hands the rest of the board over to the game, which stops the clock. */
+export const finish = (game: GameState): GameState =>
+  canFinish(game)
+    ? { ...game, status: 'finishing', selectedIndex: null, autoFilled: [] }
+    : game
+
+/** Fills in the next cell of a game that is finishing, or wins a full board. */
 export const finishNextCell = (game: GameState): GameState => {
   if (game.status !== 'finishing') return game
   const next = game.cells.indexOf(EMPTY)
-  return withResolvedStatus({
+  if (next === -1) return withResolvedStatus(game)
+  return {
     ...game,
     cells: replacing(game.cells, next, game.puzzle.solution[next]),
-  })
+    autoFilled: [...game.autoFilled, next],
+  }
 }
 
 export const tick = (game: GameState): GameState =>

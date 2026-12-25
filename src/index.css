@@ -88,6 +88,15 @@ body {
     line-height: 1;
   }
 
+  /* A digit the game fills in by itself: the cell lights up and fades. */
+  .filled-in {
+    animation: cell-flash 0.7s ease-out;
+  }
+
+  .filled-in > span {
+    animation: digit-pop 0.35s ease-out;
+  }
+
   .key-digit {
     font-size: calc(var(--board) * 0.105);
     line-height: 1.13;
@@ -158,6 +167,23 @@ body {
   }
 }
 
+@keyframes cell-flash {
+  from {
+    background-color: var(--cell-selected);
+  }
+}
+
+@keyframes digit-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
 @keyframes sheet-in {
   from {
     transform: translateY(100%);
@@ -175,7 +201,8 @@ body {
   .sheet::backdrop,
   .enter-forward,
   .enter-back,
-  .enter-fade {
+  .enter-fade,
+  .filled-in > span {
     animation: none;
   }
 }

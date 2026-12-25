@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks'
 import { Difficulty } from '../engine/difficulty'
+import { EMPTY } from '../engine/grid'
 import { requestPuzzle } from '../engine/requestPuzzle'
 import { logGameResumed, logGameStarted, logOutcome } from '../lib/analytics'
 import {
@@ -9,21 +10,17 @@ import {
   recordWin,
   saveGame,
 } from '../lib/storage'
-import {
-  finishNextCell,
-  GameState,
-  isOver,
-  newGame,
-  tick,
-  withResolvedStatus,
-} from './gameState'
+import { finishNextCell, GameState, isOver, newGame, tick } from './gameState'
 
 /** The pause before each cell the game fills in by itself. */
-const FINISH_STEP_MS = 120
+const FINISH_STEP_MS = 250
+
+/** How long the full board stays before the result, so the last cell is seen. */
+const FULL_BOARD_MS = 800
 
 const persist = (game: GameState) => {
   if (!isOver(game)) {
-    // A game left while it fills itself in takes over again when resumed.
+    // Leaving while the game finishes itself gives the board back to the player.
     saveGame({ ...game, status: 'playing' })
     return
   }
@@ -73,7 +70,7 @@ export const useGame = (isOnScreen: boolean) => {
     if (!saved) return false
     lastRequest.current++
     setDifficulty(saved.puzzle.difficulty)
-    show(withResolvedStatus(saved))
+    show(saved)
     logGameResumed(saved)
     return true
   }, [show])
@@ -117,9 +114,13 @@ export const useGame = (isOnScreen: boolean) => {
 
   useEffect(() => {
     if (!isFinishing) return
-    const timer = setInterval(() => play(finishNextCell), FINISH_STEP_MS)
-    return () => clearInterval(timer)
-  }, [isFinishing, play])
+    const isFull = !game.cells.includes(EMPTY)
+    const timer = setTimeout(
+      () => play(finishNextCell),
+      isFull ? FULL_BOARD_MS : FINISH_STEP_MS,
+    )
+    return () => clearTimeout(timer)
+  }, [isFinishing, game?.cells, play])
 
   return { game, difficulty, start, resume, play }
 }
