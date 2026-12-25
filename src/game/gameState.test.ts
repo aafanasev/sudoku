@@ -6,6 +6,7 @@ import {
   canUseHint,
   enterDigit,
   erase,
+  finishNextCell,
   GameState,
   hintsRemaining,
   isMistake,
@@ -16,6 +17,7 @@ import {
   select,
   tick,
   undo,
+  withResolvedStatus,
 } from './gameState'
 import { actionForKey } from './keyboard'
 
@@ -24,9 +26,10 @@ const solution = CELLS.map((index) => {
   return ((row * 3 + Math.floor(row / 3) + (index % 9)) % 9) + 1
 })
 
-// The first five cells are empty: they need 1, 2, 3, 4 and 5.
+// The first five cells of two rows are empty. They need 1, 2, 3, 4, 5 and
+// 4, 5, 6, 7, 8, and aren't all obvious until the first row is full.
 const start = newGame({
-  givens: solution.map((digit, index) => (index < 5 ? EMPTY : digit)),
+  givens: solution.map((digit, i) => (i < 18 && i % 9 < 5 ? EMPTY : digit)),
   solution,
   difficulty: 'easy',
 })
@@ -42,12 +45,7 @@ const withGaps = (count: number) =>
 
 describe('entering digits', () => {
   it('wins once every cell is right', () => {
-    const almost = [0, 1, 2, 3].reduce(
-      (game, index) => enterAt(game, index, solution[index]),
-      start,
-    )
-    expect(almost.status).toBe('playing')
-    expect(enterAt(almost, 4, 5).status).toBe('won')
+    expect(enterAt(withGaps(1), 0, 1).status).toBe('won')
   })
 
   it('counts mistakes and loses at the third', () => {
@@ -70,7 +68,7 @@ describe('entering digits', () => {
 
   it('refuses givens, digits already placed nine times, and no selection', () => {
     expect(enterDigit(start, 1)).toBe(start)
-    const onGiven = select(start, 10)
+    const onGiven = select(start, 80)
     expect(enterDigit(onGiven, 1)).toBe(onGiven)
     expect(remaining(start, 9)).toBe(0)
     const onEmpty = select(start, 0)
@@ -114,6 +112,62 @@ describe('erase, undo and hints', () => {
 
   it('wins when a hint fills the last cell', () => {
     expect(revealHint(withGaps(1)).status).toBe('won')
+  })
+})
+
+describe('finishing by itself', () => {
+  const enterRight = (game: GameState, indexes: number[]) =>
+    indexes.reduce((next, i) => enterAt(next, i, solution[i]), game)
+  const almost = enterRight(start, [0, 1, 2, 3])
+  const takenOver = enterRight(almost, [4])
+
+  it('takes over once every empty cell has one possible digit', () => {
+    expect(almost.status).toBe('playing')
+    expect(takenOver.status).toBe('finishing')
+    expect(takenOver.cells.filter((cell) => cell === EMPTY)).toHaveLength(5)
+  })
+
+  it('waits for mistakes to be cleared, by erase, undo or the right digit', () => {
+    const wrong = enterAt(enterRight(enterAt(almost, 9, 5), [4]), 9, 6)
+    expect(wrong.status).toBe('playing')
+    expect(erase(wrong).status).toBe('finishing')
+    expect(enterAt(wrong, 9, 4).status).toBe('finishing')
+    const hintedAfter = revealHint(enterAt(almost, 9, 6), () => 0)
+    expect(hintedAfter.status).toBe('playing')
+    expect(undo(hintedAfter).status).toBe('finishing')
+  })
+
+  it('takes over after a hint too', () => {
+    expect(revealHint(almost, () => 0).status).toBe('finishing')
+  })
+
+  it('refuses every action of the player', () => {
+    for (const act of [undo, erase, revealHint, tick]) {
+      expect(act(takenOver)).toBe(takenOver)
+    }
+    expect(select(takenOver, 9)).toBe(takenOver)
+    expect(moveSelection(takenOver, 0, 1)).toBe(takenOver)
+    expect(enterDigit({ ...takenOver, selectedIndex: 9 }, 4).cells).toBe(
+      takenOver.cells,
+    )
+  })
+
+  it('fills the board cell by cell to a win', () => {
+    let game = takenOver
+    for (let left = 5; left > 0; left--) {
+      expect(game.status).toBe('finishing')
+      game = finishNextCell(game)
+    }
+    expect(game.status).toBe('won')
+    expect(game.cells).toEqual(solution)
+    expect(finishNextCell(game)).toBe(game)
+    expect(finishNextCell(start)).toBe(start)
+  })
+
+  it('takes over again when a game left half filled is resumed', () => {
+    const saved = { ...finishNextCell(takenOver), status: 'playing' as const }
+    expect(withResolvedStatus(saved).status).toBe('finishing')
+    expect(withResolvedStatus(start)).toBe(start)
   })
 })
 

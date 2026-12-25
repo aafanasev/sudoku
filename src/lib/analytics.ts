@@ -1,4 +1,4 @@
-import { GameState, hintsRemaining } from '../game/gameState'
+import { GameState, hintsRemaining, isOver } from '../game/gameState'
 
 /** Only the live site reports, so development doesn't mix into the numbers. */
 const PRODUCTION_HOSTNAME = 'sudoku.afanasev.net'
@@ -51,7 +51,7 @@ export const logOutcome = (before: GameState, after: GameState) => {
   if (after.hintsUsed > before.hintsUsed) {
     log('hint_used', { hints_remaining: hintsRemaining(after) })
   }
-  if (after.status !== 'playing') {
+  if (isOver(after)) {
     log(after.status === 'won' ? 'game_won' : 'game_lost', {
       difficulty: after.puzzle.difficulty,
       duration_seconds: after.elapsedSeconds,

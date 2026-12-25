@@ -9,11 +9,22 @@ import {
   recordWin,
   saveGame,
 } from '../lib/storage'
-import { GameState, newGame, tick } from './gameState'
+import {
+  finishNextCell,
+  GameState,
+  isOver,
+  newGame,
+  tick,
+  withResolvedStatus,
+} from './gameState'
+
+/** The pause before each cell the game fills in by itself. */
+const FINISH_STEP_MS = 120
 
 const persist = (game: GameState) => {
-  if (game.status === 'playing') {
-    saveGame(game)
+  if (!isOver(game)) {
+    // A game left while it fills itself in takes over again when resumed.
+    saveGame({ ...game, status: 'playing' })
     return
   }
   if (game.status === 'won') recordWin(game.elapsedSeconds)
@@ -62,7 +73,7 @@ export const useGame = (isOnScreen: boolean) => {
     if (!saved) return false
     lastRequest.current++
     setDifficulty(saved.puzzle.difficulty)
-    show(saved)
+    show(withResolvedStatus(saved))
     logGameResumed(saved)
     return true
   }, [show])
@@ -101,6 +112,14 @@ export const useGame = (isOnScreen: boolean) => {
       save()
     }
   }, [isPlaying, show])
+
+  const isFinishing = isOnScreen && game?.status === 'finishing'
+
+  useEffect(() => {
+    if (!isFinishing) return
+    const timer = setInterval(() => play(finishNextCell), FINISH_STEP_MS)
+    return () => clearInterval(timer)
+  }, [isFinishing, play])
 
   return { game, difficulty, start, resume, play }
 }
