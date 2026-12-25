@@ -43,12 +43,6 @@ export const EraseIcon = () => (
   </Icon>
 )
 
-export const FinishIcon = () => (
-  <Icon>
-    <path d="m2 10.8 3.8 3.8 7.4-8.6M10 14l.6.6L18 6" />
-  </Icon>
-)
-
 export const HintIcon = () => (
   <Icon>
     <circle cx="10" cy="7.2" r="4.8" />
