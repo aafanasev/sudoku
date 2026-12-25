@@ -79,7 +79,7 @@ export const SudokuGrid = ({ game, onSelect }: Props) => {
       ref={board}
       role="grid"
       aria-label={strings.board}
-      className="relative w-full cursor-pointer touch-none select-none overflow-hidden bg-cell"
+      className="relative w-full cursor-pointer touch-none overflow-hidden bg-cell"
       style={{ height: 'var(--board)' }}
       onPointerDown={(event) => {
         event.currentTarget.setPointerCapture(event.pointerId)

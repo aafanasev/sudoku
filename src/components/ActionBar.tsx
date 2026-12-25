@@ -20,7 +20,7 @@ const ActionButton = ({ label, isEnabled, onClick, children }: ButtonProps) => (
   <button
     type="button"
     disabled={!isEnabled}
-    className="flex flex-1 select-none flex-col items-center gap-1.5 rounded-[14px] bg-surface py-3 text-xs active:bg-cell-selected disabled:text-muted"
+    className="flex flex-1 flex-col items-center gap-1.5 rounded-[14px] bg-surface py-3 text-xs active:bg-cell-selected disabled:text-muted"
     onClick={onClick}
   >
     {children}
