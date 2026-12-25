@@ -46,7 +46,7 @@ export const GameScreen = ({ animation, game, onPlay, onExit }: Props) => {
   }, [onPlay])
 
   return (
-    <main className={`screen game ${animation}`}>
+    <main className={`screen game select-none ${animation}`}>
       <header className="mb-4 px-2.5">
         <div className="mb-2 flex items-center justify-between">
           <button
