@@ -2,10 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { CELLS, EMPTY } from '../engine/grid'
 import {
   canErase,
+  canFinish,
   canUndo,
   canUseHint,
   enterDigit,
   erase,
+  finish,
+  finishNextCell,
   GameState,
   hintsRemaining,
   isMistake,
@@ -114,6 +117,53 @@ describe('erase, undo and hints', () => {
 
   it('wins when a hint fills the last cell', () => {
     expect(revealHint(withGaps(1)).status).toBe('won')
+  })
+})
+
+describe('finishing', () => {
+  // Every row, column and box of the four corner cells has two gaps or more.
+  const withSquareOfGaps = (extra: number[] = []) => {
+    const gaps = [0, 1, 9, 10, ...extra]
+    return newGame({
+      ...start.puzzle,
+      givens: solution.map((digit, i) => (gaps.includes(i) ? EMPTY : digit)),
+    })
+  }
+
+  it('is offered only when every digit left is the last gap somewhere', () => {
+    expect(canFinish(withGaps(9))).toBe(true)
+    // Two empty rows leave two gaps in every column.
+    expect(canFinish(withGaps(18))).toBe(false)
+    expect(canFinish(withSquareOfGaps())).toBe(false)
+    expect(canFinish(withSquareOfGaps([80]))).toBe(false)
+    // One digit makes its neighbours last gaps, and they open up the fourth.
+    const opened = enterAt(withSquareOfGaps(), 0, solution[0])
+    expect(canFinish(opened)).toBe(true)
+  })
+
+  it('is not offered while a mistake is on the board', () => {
+    const wrong = enterAt(start, 0, 2)
+    expect(canFinish(wrong)).toBe(false)
+    expect(finish(wrong)).toBe(wrong)
+    expect(canFinish(erase(wrong))).toBe(true)
+  })
+
+  it('fills the board cell by cell to a win, with the clock stopped', () => {
+    let game = finish(start)
+    expect(game.status).toBe('finishing')
+    expect(tick(game)).toBe(game)
+    expect(enterAt(game, 0, 1)).toBe(game)
+    for (let left = 5; left > 0; left--) {
+      expect(game.status).toBe('finishing')
+      game = finishNextCell(game)
+    }
+    expect(game.status).toBe('won')
+    expect(game.cells).toEqual(solution)
+    expect(finishNextCell(game)).toBe(game)
+  })
+
+  it('leaves a game alone until the player asks', () => {
+    expect(finishNextCell(start)).toBe(start)
   })
 })
 

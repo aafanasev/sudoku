@@ -1,11 +1,13 @@
 import { CELLS, EMPTY, SIZE } from '../engine/grid'
+import { lastGapOrder } from '../engine/lastGaps'
 import { Puzzle } from '../engine/puzzleGenerator'
 import { Random } from '../engine/random'
 
 export const MAX_MISTAKES = 3
 export const MAX_HINTS = 3
 
-export type GameStatus = 'playing' | 'won' | 'lost'
+/** While 'finishing', the game fills itself in and takes no more input. */
+export type GameStatus = 'playing' | 'finishing' | 'won' | 'lost'
 
 /** A single edit, kept so it can be undone. Hints are deliberately not recorded. */
 type Move = { index: number; previousValue: number }
@@ -37,6 +39,9 @@ export const newGame = (puzzle: Puzzle): GameState => ({
   status: 'playing',
   history: [],
 })
+
+export const isOver = (game: GameState) =>
+  game.status === 'won' || game.status === 'lost'
 
 export const isGiven = (game: GameState, index: number) =>
   game.puzzle.givens[index] !== EMPTY
@@ -71,6 +76,15 @@ export const canErase = (game: GameState) =>
   game.selectedIndex !== null &&
   !isLocked(game, game.selectedIndex) &&
   game.cells[game.selectedIndex] !== EMPTY
+
+/**
+ * The game is as good as won when there are no mistakes on the board and every
+ * digit left is an obvious one: the last gap in a row, column or box.
+ */
+export const canFinish = (game: GameState) =>
+  game.status === 'playing' &&
+  !CELLS.some((index) => isMistake(game, index)) &&
+  lastGapOrder(game.cells) !== null
 
 const replacing = (cells: number[], index: number, value: number) =>
   cells.map((cell, i) => (i === index ? value : cell))
@@ -166,6 +180,21 @@ export const revealHint = (
     revealed: [...game.revealed, target],
     hintsUsed: game.hintsUsed + 1,
     selectedIndex: target,
+  })
+}
+
+/** Hands the rest of the board over to the game, which stops the clock. */
+export const finish = (game: GameState): GameState =>
+  canFinish(game) ? { ...game, status: 'finishing', selectedIndex: null } : game
+
+/** Fills in the next obvious cell of a game that is finishing. */
+export const finishNextCell = (game: GameState): GameState => {
+  if (game.status !== 'finishing') return game
+  const next = lastGapOrder(game.cells)?.[0]
+  if (next === undefined) return game
+  return withResolvedStatus({
+    ...game,
+    cells: replacing(game.cells, next, game.puzzle.solution[next]),
   })
 }
 

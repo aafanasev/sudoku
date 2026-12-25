@@ -17,6 +17,7 @@ type Strings = {
   back: string
   undo: string
   erase: string
+  finish: string
   hint: string
   board: string
   cell: (row: number, col: number, digit: number | null) => string
@@ -51,6 +52,7 @@ const en: Strings = {
   back: 'Main menu',
   undo: 'Undo',
   erase: 'Erase',
+  finish: 'Finish',
   hint: 'Hint',
   board: 'Sudoku board',
   cell: (row, col, digit) => `Row ${row}, column ${col}, ${digit ?? 'empty'}`,
@@ -99,6 +101,7 @@ const ru: Strings = {
   back: 'Главное меню',
   undo: 'Отменить',
   erase: 'Стереть',
+  finish: 'Завершить',
   hint: 'Подсказка',
   board: 'Поле судоку',
   cell: (row, col, digit) =>

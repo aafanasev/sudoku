@@ -11,6 +11,9 @@ Puzzles are generated on the player's device, so there are no bundled levels.
 - Three hints per game, each revealing one correct cell.
 - Erase clears the selected cell. Entering the digit already in a cell clears it too.
 - Undo steps back through your entries. It doesn't refund mistakes or hints.
+- Once every digit left is an obvious one, the last gap in a row, column or box, and there are no
+  mistakes on the board, Finish takes the place of Erase and fills in the rest. The clock stops as it
+  starts.
 - The clock stops when the game is off screen or the tab is hidden.
 
 On a keyboard, arrows move the selection, `1`–`9` enter a digit, `Backspace`, `Delete` or `0` erase,

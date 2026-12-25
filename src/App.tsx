@@ -3,6 +3,7 @@ import { GameScreen } from './components/GameScreen'
 import { MainMenu } from './components/MainMenu'
 import { ResultScreen } from './components/ResultScreen'
 import { Difficulty } from './engine/difficulty'
+import { isOver } from './game/gameState'
 import { useGame } from './game/useGame'
 import { useScreen } from './useScreen'
 
@@ -43,7 +44,7 @@ export const App = () => {
     )
   }
 
-  if (game && game.status !== 'playing') {
+  if (game && isOver(game)) {
     return (
       <ResultScreen
         key="result"
