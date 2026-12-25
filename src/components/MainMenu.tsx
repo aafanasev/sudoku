@@ -8,7 +8,6 @@ import { ThemePicker } from './ThemePicker'
 
 type Props = {
   animation: string
-  difficulty: Difficulty
   onContinue: () => void
   onNewGame: (difficulty: Difficulty) => void
 }
@@ -20,12 +19,7 @@ const StatRow = ({ label, value }: { label: string; value: string }) => (
   </div>
 )
 
-export const MainMenu = ({
-  animation,
-  difficulty,
-  onContinue,
-  onNewGame,
-}: Props) => {
+export const MainMenu = ({ animation, onContinue, onNewGame }: Props) => {
   const [isPickingDifficulty, setIsPickingDifficulty] = useState(false)
   const stats = loadStats()
   const hasSavedGame = loadSavedGame() !== null
@@ -73,7 +67,6 @@ export const MainMenu = ({
 
       {isPickingDifficulty && (
         <DifficultySheet
-          selected={difficulty}
           onSelect={onNewGame}
           onDismiss={() => setIsPickingDifficulty(false)}
         />

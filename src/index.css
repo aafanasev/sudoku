@@ -59,7 +59,10 @@ body {
   background-color: var(--background);
   color: var(--on-surface);
   overflow-x: hidden;
+  /* Text can't be selected and a long press opens no menu, as in a native app. */
   -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
 }
 
 :focus-visible {
@@ -102,8 +105,25 @@ body {
     line-height: 1.13;
   }
 
+  /* Reacts to a press at once and eases back, so that a quick tap is seen. */
+  .pressable {
+    transition:
+      transform 0.2s ease-out,
+      opacity 0.2s ease-out,
+      background-color 0.2s ease-out;
+  }
+
+  .pressable:active {
+    transform: scale(0.96);
+    transition-duration: 0s;
+  }
+
   .button {
-    @apply h-[52px] w-full rounded-[14px] text-base transition-opacity active:opacity-70;
+    @apply pressable h-[52px] w-full rounded-[14px] text-base active:opacity-70;
+  }
+
+  .level {
+    @apply pressable flex h-[60px] w-full items-center justify-between rounded-[14px] bg-background px-[18px] font-medium active:bg-cell-selected;
   }
 
   .button-primary {
@@ -117,7 +137,14 @@ body {
   .sheet {
     @apply m-0 mx-auto mt-auto w-full max-w-[30rem] rounded-t-[28px] bg-surface p-5 text-on-surface;
     padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+    /* Browsers turn selection back on inside a dialog. */
+    user-select: none;
     animation: sheet-in 0.25s ease-out;
+  }
+
+  /* The sheet takes the focus when it opens, only so that no level has it. */
+  .sheet:focus-visible {
+    outline: none;
   }
 
   .sheet::backdrop {
