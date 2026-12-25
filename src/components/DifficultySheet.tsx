@@ -3,26 +3,25 @@ import { strings } from '../constants/strings'
 import { DIFFICULTIES, Difficulty, LEVELS } from '../engine/difficulty'
 
 type Props = {
-  selected: Difficulty
   onSelect: (difficulty: Difficulty) => void
   onDismiss: () => void
 }
 
 /** Lets the player pick the level a new game is generated at. */
-export const DifficultySheet = ({ selected, onSelect, onDismiss }: Props) => {
+export const DifficultySheet = ({ onSelect, onDismiss }: Props) => {
   const dialog = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
     dialog.current?.showModal()
-    dialog.current
-      ?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')
-      ?.focus()
+    // Otherwise the first level gets the focus, and its ring looks like a choice.
+    dialog.current?.focus()
   }, [])
 
   return (
     <dialog
       ref={dialog}
       className="sheet"
+      tabIndex={-1}
       aria-labelledby="sheet-title"
       onClose={onDismiss}
       onClick={(event) => {
@@ -40,27 +39,19 @@ export const DifficultySheet = ({ selected, onSelect, onDismiss }: Props) => {
         {strings.newGame}
       </h2>
       <div className="space-y-2.5">
-        {DIFFICULTIES.map((difficulty) => {
-          const isSelected = difficulty === selected
-          return (
-            <button
-              key={difficulty}
-              type="button"
-              aria-pressed={isSelected}
-              className={`flex h-[60px] w-full items-center justify-between rounded-[14px] px-[18px] active:opacity-70 ${
-                isSelected
-                  ? 'bg-cell-same-digit font-semibold'
-                  : 'bg-background font-medium'
-              }`}
-              onClick={() => onSelect(difficulty)}
-            >
-              <span>{strings.difficulty[difficulty]}</span>
-              <span className="text-sm font-normal text-muted">
-                {strings.clues(LEVELS[difficulty].targetGivens)}
-              </span>
-            </button>
-          )
-        })}
+        {DIFFICULTIES.map((difficulty) => (
+          <button
+            key={difficulty}
+            type="button"
+            className="level"
+            onClick={() => onSelect(difficulty)}
+          >
+            <span>{strings.difficulty[difficulty]}</span>
+            <span className="text-sm font-normal text-muted">
+              {strings.clues(LEVELS[difficulty].targetGivens)}
+            </span>
+          </button>
+        ))}
       </div>
     </dialog>
   )

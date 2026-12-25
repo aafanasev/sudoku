@@ -9,7 +9,7 @@ import { useScreen } from './useScreen'
 
 export const App = () => {
   const { screen, openGame, openMenu } = useScreen()
-  const { game, difficulty, start, resume, play } = useGame(screen === 'game')
+  const { game, start, resume, play } = useGame(screen === 'game')
   const isFirstScreen = useRef(true)
   const isGenerating = useRef(false)
 
@@ -32,7 +32,6 @@ export const App = () => {
       <MainMenu
         key="menu"
         animation={isFirstScreen.current ? '' : 'enter-back'}
-        difficulty={difficulty}
         onContinue={() => {
           if (resume()) openGame()
         }}
@@ -50,7 +49,7 @@ export const App = () => {
         key="result"
         hasWon={game.status === 'won'}
         elapsedSeconds={game.elapsedSeconds}
-        onNewGame={() => startGame(difficulty)}
+        onNewGame={() => startGame(game.puzzle.difficulty)}
         onMainMenu={openMenu}
       />
     )

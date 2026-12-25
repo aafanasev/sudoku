@@ -39,10 +39,6 @@ export const useGame = (isOnScreen: boolean) => {
   const current = useRef<GameState | null>(null)
   const [game, setGame] = useState<GameState | null>(null)
   const lastRequest = useRef(0)
-  // New games start on the level played last.
-  const [difficulty, setDifficulty] = useState<Difficulty>(
-    () => loadSavedGame()?.puzzle.difficulty ?? 'hard',
-  )
 
   const show = useCallback((next: GameState | null) => {
     current.current = next
@@ -52,7 +48,6 @@ export const useGame = (isOnScreen: boolean) => {
   const start = useCallback(
     async (level: Difficulty) => {
       const request = ++lastRequest.current
-      setDifficulty(level)
       show(null)
       const puzzle = await requestPuzzle(level)
       if (request !== lastRequest.current) return
@@ -69,7 +64,6 @@ export const useGame = (isOnScreen: boolean) => {
     const saved = loadSavedGame()
     if (!saved) return false
     lastRequest.current++
-    setDifficulty(saved.puzzle.difficulty)
     show(saved)
     logGameResumed(saved)
     return true
@@ -122,5 +116,5 @@ export const useGame = (isOnScreen: boolean) => {
     return () => clearTimeout(timer)
   }, [isFinishing, game?.cells, play])
 
-  return { game, difficulty, start, resume, play }
+  return { game, start, resume, play }
 }

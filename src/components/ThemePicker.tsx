@@ -13,7 +13,7 @@ export const ThemePicker = () => {
       </legend>
       <div className="flex gap-1 rounded-[14px] bg-surface p-1">
         {THEMES.map((theme) => (
-          <label key={theme} className="flex-1 cursor-pointer select-none">
+          <label key={theme} className="flex-1 cursor-pointer">
             <input
               type="radio"
               name="theme"
