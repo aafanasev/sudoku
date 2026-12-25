@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { CELLS, EMPTY } from '../engine/grid'
 import {
   canErase,
+  canFinish,
   canUndo,
   canUseHint,
   enterDigit,
   erase,
+  finish,
   finishNextCell,
   GameState,
   hintsRemaining,
@@ -17,7 +19,6 @@ import {
   select,
   tick,
   undo,
-  withResolvedStatus,
 } from './gameState'
 import { actionForKey } from './keyboard'
 
@@ -115,59 +116,51 @@ describe('erase, undo and hints', () => {
   })
 })
 
-describe('finishing by itself', () => {
+describe('finishing', () => {
   const enterRight = (game: GameState, indexes: number[]) =>
     indexes.reduce((next, i) => enterAt(next, i, solution[i]), game)
   const almost = enterRight(start, [0, 1, 2, 3])
-  const takenOver = enterRight(almost, [4])
+  const ready = enterRight(almost, [4])
+  const finishing = finish(ready)
 
-  it('takes over once every empty cell has one possible digit', () => {
-    expect(almost.status).toBe('playing')
-    expect(takenOver.status).toBe('finishing')
-    expect(takenOver.cells.filter((cell) => cell === EMPTY)).toHaveLength(5)
+  it('is offered once every empty cell has one possible digit', () => {
+    expect(canFinish(almost)).toBe(false)
+    expect(finish(almost)).toBe(almost)
+    expect(canFinish(ready)).toBe(true)
+    expect(canFinish(enterRight(ready, [9]))).toBe(true)
+    expect(ready.status).toBe('playing')
   })
 
-  it('waits for mistakes to be cleared, by erase, undo or the right digit', () => {
-    const wrong = enterAt(enterRight(enterAt(almost, 9, 5), [4]), 9, 6)
-    expect(wrong.status).toBe('playing')
-    expect(erase(wrong).status).toBe('finishing')
-    expect(enterAt(wrong, 9, 4).status).toBe('finishing')
-    const hintedAfter = revealHint(enterAt(almost, 9, 6), () => 0)
-    expect(hintedAfter.status).toBe('playing')
-    expect(undo(hintedAfter).status).toBe('finishing')
+  it('is not offered while a mistake is on the board', () => {
+    const wrong = enterAt(ready, 9, 6)
+    expect(canFinish(wrong)).toBe(false)
+    expect(canFinish(erase(wrong))).toBe(true)
+    expect(canFinish(undo(wrong))).toBe(true)
   })
 
-  it('takes over after a hint too', () => {
-    expect(revealHint(almost, () => 0).status).toBe('finishing')
-  })
-
-  it('refuses every action of the player', () => {
-    for (const act of [undo, erase, revealHint, tick]) {
-      expect(act(takenOver)).toBe(takenOver)
+  it('refuses every action of the player from then on', () => {
+    expect(finishing.status).toBe('finishing')
+    for (const act of [undo, erase, revealHint, tick, finish]) {
+      expect(act(finishing)).toBe(finishing)
     }
-    expect(select(takenOver, 9)).toBe(takenOver)
-    expect(moveSelection(takenOver, 0, 1)).toBe(takenOver)
-    expect(enterDigit({ ...takenOver, selectedIndex: 9 }, 4).cells).toBe(
-      takenOver.cells,
-    )
+    expect(select(finishing, 9)).toBe(finishing)
+    expect(moveSelection(finishing, 0, 1)).toBe(finishing)
+    const selected = { ...finishing, selectedIndex: 9 }
+    expect(enterDigit(selected, 4)).toBe(selected)
   })
 
-  it('fills the board cell by cell to a win', () => {
-    let game = takenOver
-    for (let left = 5; left > 0; left--) {
-      expect(game.status).toBe('finishing')
+  it('fills the board cell by cell, then wins', () => {
+    let game = finishing
+    for (const filled of [1, 2, 3, 4, 5]) {
       game = finishNextCell(game)
+      expect(game.autoFilled).toHaveLength(filled)
+      expect(game.status).toBe('finishing')
     }
-    expect(game.status).toBe('won')
     expect(game.cells).toEqual(solution)
-    expect(finishNextCell(game)).toBe(game)
-    expect(finishNextCell(start)).toBe(start)
-  })
-
-  it('takes over again when a game left half filled is resumed', () => {
-    const saved = { ...finishNextCell(takenOver), status: 'playing' as const }
-    expect(withResolvedStatus(saved).status).toBe('finishing')
-    expect(withResolvedStatus(start)).toBe(start)
+    const won = finishNextCell(game)
+    expect(won.status).toBe('won')
+    expect(finishNextCell(won)).toBe(won)
+    expect(finishNextCell(ready)).toBe(ready)
   })
 })
 

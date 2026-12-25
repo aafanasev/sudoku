@@ -3,6 +3,7 @@ import { strings } from '../constants/strings'
 import {
   enterDigit,
   erase,
+  finish,
   GameState,
   MAX_MISTAKES,
   revealHint,
@@ -88,6 +89,7 @@ export const GameScreen = ({ animation, game, onPlay, onExit }: Props) => {
             game={game}
             onUndo={() => onPlay(undo)}
             onErase={() => onPlay(erase)}
+            onFinish={() => onPlay(finish)}
             onHint={() => onPlay((current) => revealHint(current))}
           />
           <NumberPad

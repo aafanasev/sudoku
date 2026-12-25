@@ -27,6 +27,9 @@ const digitColor = (game: GameState, index: number) => {
   return game.revealed.includes(index) ? 'text-revealed' : 'text-entered'
 }
 
+const isBeingFilled = (game: GameState, index: number) =>
+  game.status === 'finishing' && game.autoFilled.includes(index)
+
 /** The separating lines, drawn over the cells so that they are continuous. */
 const GridLines = () => {
   const lines = Array.from({ length: SIZE - 1 }, (_, i) => i + 1)
@@ -98,11 +101,11 @@ export const SudokuGrid = ({ game, onSelect }: Props) => {
                 aria-label={strings.cell(row + 1, col + 1, digit || null)}
                 aria-selected={game.selectedIndex === index}
                 aria-invalid={isMistake(game, index)}
-                className={`board-digit flex flex-1 items-center justify-center ${cellBackground(game, index)} ${digitColor(game, index)}`}
+                className={`board-digit flex flex-1 items-center justify-center ${cellBackground(game, index)} ${digitColor(game, index)} ${isBeingFilled(game, index) ? 'filled-in' : ''}`}
                 // For screen readers, which click without a pointer.
                 onClick={() => onSelect(index)}
               >
-                {digit === EMPTY ? '' : digit}
+                {digit !== EMPTY && <span>{digit}</span>}
               </div>
             )
           })}
