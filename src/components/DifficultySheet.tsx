@@ -1,15 +1,18 @@
 import { useEffect, useRef } from 'preact/hooks'
 import { strings } from '../constants/strings'
 import { DIFFICULTIES, Difficulty, LEVELS } from '../engine/difficulty'
+import { formatDuration } from '../lib/formatDuration'
+import { loadStats } from '../lib/storage'
 
 type Props = {
   onSelect: (difficulty: Difficulty) => void
   onDismiss: () => void
 }
 
-/** Lets the player pick the level a new game is generated at. */
+/** Lets the player pick the level of a new game, and shows the time to beat. */
 export const DifficultySheet = ({ onSelect, onDismiss }: Props) => {
   const dialog = useRef<HTMLDialogElement>(null)
+  const { bestTimes } = loadStats()
 
   useEffect(() => {
     dialog.current?.showModal()
@@ -39,19 +42,30 @@ export const DifficultySheet = ({ onSelect, onDismiss }: Props) => {
         {strings.newGame}
       </h2>
       <div className="space-y-2.5">
-        {DIFFICULTIES.map((difficulty) => (
-          <button
-            key={difficulty}
-            type="button"
-            className="level"
-            onClick={() => onSelect(difficulty)}
-          >
-            <span>{strings.difficulty[difficulty]}</span>
-            <span className="text-sm font-normal text-muted">
-              {strings.clues(LEVELS[difficulty].targetGivens)}
-            </span>
-          </button>
-        ))}
+        {DIFFICULTIES.map((difficulty) => {
+          const best = bestTimes[difficulty]
+          return (
+            <button
+              key={difficulty}
+              type="button"
+              className="level"
+              onClick={() => onSelect(difficulty)}
+            >
+              <span className="text-left leading-tight">
+                {strings.difficulty[difficulty]}
+                <span className="mt-0.5 block text-[13px] font-normal text-muted">
+                  {strings.clues(LEVELS[difficulty].targetGivens)}
+                </span>
+              </span>
+              {best !== undefined && (
+                <span className="text-[15px] font-normal tabular-nums">
+                  <span className="text-muted">{strings.best}</span>{' '}
+                  {formatDuration(best)}
+                </span>
+              )}
+            </button>
+          )
+        })}
       </div>
     </dialog>
   )

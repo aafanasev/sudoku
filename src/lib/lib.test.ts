@@ -36,16 +36,37 @@ it('picks the first translated language', () => {
   expect(pickLanguage(['de'])).toBe('en')
 })
 
-it('records wins, losses and the best time', () => {
-  recordWin(200)
+it('records wins, losses and the best time of each level', () => {
+  expect(loadStats()).toEqual({ gamesPlayed: 0, gamesWon: 0, bestTimes: {} })
+  recordWin('easy', 200)
   recordLoss()
-  recordWin(150)
-  recordWin(300)
+  recordWin('easy', 150)
+  recordWin('hard', 900)
+  recordWin('easy', 300)
   expect(loadStats()).toEqual({
-    gamesPlayed: 4,
-    gamesWon: 3,
-    bestTimeSeconds: 150,
+    gamesPlayed: 5,
+    gamesWon: 4,
+    bestTimes: { easy: 150, hard: 900 },
   })
+})
+
+it('counts a best time saved without a level as an easy game', () => {
+  localStorage.setItem(
+    'stats',
+    '{"gamesPlayed":4,"gamesWon":3,"bestTimeSeconds":124}',
+  )
+  recordWin('medium', 400)
+  recordLoss()
+  expect(loadStats()).toEqual({
+    gamesPlayed: 6,
+    gamesWon: 4,
+    bestTimes: { easy: 124, medium: 400 },
+  })
+  localStorage.setItem(
+    'stats',
+    '{"gamesPlayed":1,"gamesWon":0,"bestTimeSeconds":null}',
+  )
+  expect(loadStats().bestTimes).toEqual({})
 })
 
 it('restores a saved game, and ignores one it cannot read', () => {

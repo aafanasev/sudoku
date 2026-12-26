@@ -6,7 +6,7 @@ type Strings = {
   continueGame: string
   newGame: string
   start: string
-  bestTime: string
+  best: string
   gamesPlayed: string
   gamesWon: string
   difficulty: Record<Difficulty, string>
@@ -24,7 +24,7 @@ type Strings = {
   digitKey: (digit: number, remaining: number) => string
   solved: string
   outOfMistakes: string
-  newBestTime: string
+  newBestTime: (previous: string | null) => string
   mistakesUsed: (count: number) => string
   mainMenu: string
   theme: string
@@ -36,7 +36,7 @@ const en: Strings = {
   continueGame: 'Continue',
   newGame: 'New Game',
   start: 'Start',
-  bestTime: 'Best time',
+  best: 'Best',
   gamesPlayed: 'Games played',
   gamesWon: 'Games won',
   difficulty: {
@@ -59,7 +59,8 @@ const en: Strings = {
   digitKey: (digit, remaining) => `${digit}, ${remaining} left`,
   solved: 'Solved',
   outOfMistakes: 'Out of mistakes',
-  newBestTime: 'New best time',
+  newBestTime: (previous) =>
+    previous ? `New best time, was ${previous}` : 'New best time',
   mistakesUsed: (count) => `You used all ${count} mistakes`,
   mainMenu: 'Main Menu',
   theme: 'Theme',
@@ -83,7 +84,7 @@ const ru: Strings = {
   continueGame: 'Продолжить',
   newGame: 'Новая игра',
   start: 'Начать',
-  bestTime: 'Лучшее время',
+  best: 'Рекорд',
   gamesPlayed: 'Сыграно партий',
   gamesWon: 'Побед',
   difficulty: {
@@ -109,7 +110,8 @@ const ru: Strings = {
   digitKey: (digit, remaining) => `${digit}, осталось ${remaining}`,
   solved: 'Решено',
   outOfMistakes: 'Ошибки закончились',
-  newBestTime: 'Новый рекорд',
+  newBestTime: (previous) =>
+    previous ? `Новый рекорд, прежний ${previous}` : 'Новый рекорд',
   mistakesUsed: (count) =>
     `Вы допустили все ${count} ${russianPlural(count, 'ошибку', 'ошибки', 'ошибок')}`,
   mainMenu: 'Главное меню',

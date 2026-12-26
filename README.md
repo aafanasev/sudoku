@@ -14,6 +14,7 @@ Puzzles are generated on the player's device, so there are no bundled levels.
 - Once every empty cell has a single possible digit and there are no mistakes on the board, Finish
   takes the place of Erase. It stops the clock and fills in the rest, and the board takes no more
   input.
+- The best time is kept for each level. The level picker and the screen after a win show it.
 - The clock stops when the game is off screen or the tab is hidden.
 
 On a keyboard, arrows move the selection, `1`–`9` enter a digit, `Backspace`, `Delete` or `0` erase,
