@@ -17,6 +17,7 @@ import {
   remaining,
   revealHint,
   select,
+  startsCounting,
   tick,
   undo,
 } from './gameState'
@@ -43,6 +44,23 @@ const withGaps = (count: number) =>
     ...start.puzzle,
     givens: solution.map((digit, index) => (index < count ? EMPTY : digit)),
   })
+
+describe('counting a game', () => {
+  it('starts with the first change to the board, not with a selection', () => {
+    const selected = select(start, 0)
+    expect(startsCounting(start, selected)).toBe(false)
+    expect(startsCounting(start, tick(start))).toBe(false)
+    expect(startsCounting(selected, enterDigit(selected, 2))).toBe(true)
+    expect(startsCounting(start, revealHint(start))).toBe(true)
+  })
+
+  it('happens once, even if the first move is undone', () => {
+    const counted = { ...enterAt(start, 0, 1), isCounted: true }
+    const undone = undo(counted)
+    expect(startsCounting(counted, undone)).toBe(false)
+    expect(startsCounting(undone, enterAt(undone, 0, 1))).toBe(false)
+  })
+})
 
 describe('entering digits', () => {
   it('wins once every cell is right', () => {
