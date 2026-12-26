@@ -15,6 +15,8 @@ Puzzles are generated on the player's device, so there are no bundled levels.
   takes the place of Erase. It stops the clock and fills in the rest, and the board takes no more
   input.
 - The best time is kept for each level. The level picker and the screen after a win show it.
+- A game counts as played once a first cell is filled in, by a digit or a hint. Opening a game or
+  selecting cells doesn't count, and neither does continuing a game.
 - The clock stops when the game is off screen or the tab is hidden.
 
 On a keyboard, arrows move the selection, `1`–`9` enter a digit, `Backspace`, `Delete` or `0` erase,

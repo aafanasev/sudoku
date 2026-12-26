@@ -8,7 +8,7 @@ import {
   loadSavedGame,
   loadStats,
   loadTheme,
-  recordLoss,
+  recordPlayed,
   recordWin,
   saveGame,
   saveTheme,
@@ -36,15 +36,16 @@ it('picks the first translated language', () => {
   expect(pickLanguage(['de'])).toBe('en')
 })
 
-it('records wins, losses and the best time of each level', () => {
+it('records played games, wins and the best time of each level', () => {
   expect(loadStats()).toEqual({ gamesPlayed: 0, gamesWon: 0, bestTimes: {} })
+  recordPlayed()
+  recordPlayed()
   recordWin('easy', 200)
-  recordLoss()
   recordWin('easy', 150)
   recordWin('hard', 900)
   recordWin('easy', 300)
   expect(loadStats()).toEqual({
-    gamesPlayed: 5,
+    gamesPlayed: 2,
     gamesWon: 4,
     bestTimes: { easy: 150, hard: 900 },
   })
@@ -55,10 +56,10 @@ it('counts a best time saved without a level as an easy game', () => {
     'stats',
     '{"gamesPlayed":4,"gamesWon":3,"bestTimeSeconds":124}',
   )
+  recordPlayed()
   recordWin('medium', 400)
-  recordLoss()
   expect(loadStats()).toEqual({
-    gamesPlayed: 6,
+    gamesPlayed: 5,
     gamesWon: 4,
     bestTimes: { easy: 124, medium: 400 },
   })

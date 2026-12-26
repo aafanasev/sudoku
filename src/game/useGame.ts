@@ -7,11 +7,18 @@ import {
   clearSavedGame,
   loadSavedGame,
   loadStats,
-  recordLoss,
+  recordPlayed,
   recordWin,
   saveGame,
 } from '../lib/storage'
-import { finishNextCell, GameState, isOver, newGame, tick } from './gameState'
+import {
+  finishNextCell,
+  GameState,
+  isOver,
+  newGame,
+  startsCounting,
+  tick,
+} from './gameState'
 
 /** The pause before each cell the game fills in by itself. */
 const FINISH_STEP_MS = 250
@@ -27,8 +34,6 @@ const persist = (game: GameState) => {
   }
   if (game.status === 'won') {
     recordWin(game.puzzle.difficulty, game.elapsedSeconds)
-  } else {
-    recordLoss()
   }
   clearSavedGame()
 }
@@ -79,8 +84,12 @@ export const useGame = (isOnScreen: boolean) => {
     (action: (game: GameState) => GameState) => {
       const before = current.current
       if (!before) return
-      const after = action(before)
+      let after = action(before)
       if (after === before) return
+      if (startsCounting(before, after)) {
+        recordPlayed()
+        after = { ...after, isCounted: true }
+      }
       if (after.status === 'won') {
         const { bestTimes } = loadStats()
         setPreviousBest(bestTimes[after.puzzle.difficulty] ?? null)

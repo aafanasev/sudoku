@@ -27,6 +27,8 @@ export type GameState = {
   elapsedSeconds: number
   status: GameStatus
   history: Move[]
+  /** Whether the statistics already include this game. */
+  isCounted: boolean
 }
 
 export const newGame = (puzzle: Puzzle): GameState => ({
@@ -40,10 +42,19 @@ export const newGame = (puzzle: Puzzle): GameState => ({
   elapsedSeconds: 0,
   status: 'playing',
   history: [],
+  isCounted: false,
 })
 
 export const isOver = (game: GameState) =>
   game.status === 'won' || game.status === 'lost'
+
+/**
+ * Whether a move makes this a played game, which the first change to the board
+ * does. Opening a game or selecting cells doesn't, and undoing that first move
+ * and playing on doesn't count it again.
+ */
+export const startsCounting = (before: GameState, after: GameState) =>
+  !before.isCounted && after.cells !== before.cells
 
 export const isGiven = (game: GameState, index: number) =>
   game.puzzle.givens[index] !== EMPTY

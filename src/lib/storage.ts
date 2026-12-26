@@ -49,22 +49,23 @@ export const loadStats = (): Stats => {
   }
 }
 
+/** Counts a game as played, however it ends. */
+export const recordPlayed = () => {
+  const stats = loadStats()
+  write(STATS_KEY, { ...stats, gamesPlayed: stats.gamesPlayed + 1 })
+}
+
 export const recordWin = (difficulty: Difficulty, elapsedSeconds: number) => {
   const stats = loadStats()
   const best = stats.bestTimes[difficulty] ?? elapsedSeconds
   write(STATS_KEY, {
-    gamesPlayed: stats.gamesPlayed + 1,
+    ...stats,
     gamesWon: stats.gamesWon + 1,
     bestTimes: {
       ...stats.bestTimes,
       [difficulty]: Math.min(best, elapsedSeconds),
     },
   })
-}
-
-export const recordLoss = () => {
-  const stats = loadStats()
-  write(STATS_KEY, { ...stats, gamesPlayed: stats.gamesPlayed + 1 })
 }
 
 /** The player's theme, which is the system's until they pick another. */
