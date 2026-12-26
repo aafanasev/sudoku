@@ -6,6 +6,7 @@ import { logGameResumed, logGameStarted, logOutcome } from '../lib/analytics'
 import {
   clearSavedGame,
   loadSavedGame,
+  loadStats,
   recordLoss,
   recordWin,
   saveGame,
@@ -24,8 +25,11 @@ const persist = (game: GameState) => {
     saveGame({ ...game, status: 'playing' })
     return
   }
-  if (game.status === 'won') recordWin(game.elapsedSeconds)
-  else recordLoss()
+  if (game.status === 'won') {
+    recordWin(game.puzzle.difficulty, game.elapsedSeconds)
+  } else {
+    recordLoss()
+  }
   clearSavedGame()
 }
 
@@ -38,6 +42,8 @@ export const useGame = (isOnScreen: boolean) => {
   // inputs that arrive before a render don't overwrite each other.
   const current = useRef<GameState | null>(null)
   const [game, setGame] = useState<GameState | null>(null)
+  // The best time at the level before the last win, which may have replaced it.
+  const [previousBest, setPreviousBest] = useState<number | null>(null)
   const lastRequest = useRef(0)
 
   const show = useCallback((next: GameState | null) => {
@@ -75,6 +81,10 @@ export const useGame = (isOnScreen: boolean) => {
       if (!before) return
       const after = action(before)
       if (after === before) return
+      if (after.status === 'won') {
+        const { bestTimes } = loadStats()
+        setPreviousBest(bestTimes[after.puzzle.difficulty] ?? null)
+      }
       persist(after)
       logOutcome(before, after)
       show(after)
@@ -116,5 +126,5 @@ export const useGame = (isOnScreen: boolean) => {
     return () => clearTimeout(timer)
   }, [isFinishing, game?.cells, play])
 
-  return { game, start, resume, play }
+  return { game, previousBest, start, resume, play }
 }

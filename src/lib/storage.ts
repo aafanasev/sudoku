@@ -1,4 +1,4 @@
-import { DIFFICULTIES } from '../engine/difficulty'
+import { DIFFICULTIES, Difficulty } from '../engine/difficulty'
 import { CELL_COUNT } from '../engine/grid'
 import { GameState } from '../game/gameState'
 
@@ -11,14 +11,15 @@ export const THEMES = ['system', 'light', 'dark'] as const
 
 export type Theme = (typeof THEMES)[number]
 
-/** Lifetime record shown on the main menu. */
+/** Lifetime record. A level that was never won has no best time. */
 export type Stats = {
   gamesPlayed: number
   gamesWon: number
-  bestTimeSeconds: number | null
+  bestTimes: Partial<Record<Difficulty, number>>
 }
 
-const NO_STATS: Stats = { gamesPlayed: 0, gamesWon: 0, bestTimeSeconds: null }
+/** Up to v1.9.0 there was a single best time, saved without its level. */
+type SavedStats = Partial<Stats> & { bestTimeSeconds?: number | null }
 
 // Storage can be blocked or full, and the game stays playable without it.
 const read = (key: string): unknown => {
@@ -37,20 +38,27 @@ const write = (key: string, value: unknown) => {
   }
 }
 
-export const loadStats = (): Stats => ({
-  ...NO_STATS,
-  ...(read(STATS_KEY) as Partial<Stats> | null),
-})
+export const loadStats = (): Stats => {
+  const saved = read(STATS_KEY) as SavedStats | null
+  // The fastest win over all levels was most likely an easy game.
+  const easy = saved?.bestTimeSeconds
+  return {
+    gamesPlayed: saved?.gamesPlayed ?? 0,
+    gamesWon: saved?.gamesWon ?? 0,
+    bestTimes: saved?.bestTimes ?? (easy == null ? {} : { easy }),
+  }
+}
 
-export const recordWin = (elapsedSeconds: number) => {
+export const recordWin = (difficulty: Difficulty, elapsedSeconds: number) => {
   const stats = loadStats()
+  const best = stats.bestTimes[difficulty] ?? elapsedSeconds
   write(STATS_KEY, {
     gamesPlayed: stats.gamesPlayed + 1,
     gamesWon: stats.gamesWon + 1,
-    bestTimeSeconds: Math.min(
-      stats.bestTimeSeconds ?? elapsedSeconds,
-      elapsedSeconds,
-    ),
+    bestTimes: {
+      ...stats.bestTimes,
+      [difficulty]: Math.min(best, elapsedSeconds),
+    },
   })
 }
 

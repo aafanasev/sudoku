@@ -1,7 +1,6 @@
 import { useState } from 'preact/hooks'
 import { strings } from '../constants/strings'
 import { Difficulty } from '../engine/difficulty'
-import { formatDuration } from '../lib/formatDuration'
 import { loadSavedGame, loadStats } from '../lib/storage'
 import { DifficultySheet } from './DifficultySheet'
 import { ThemePicker } from './ThemePicker'
@@ -31,14 +30,6 @@ export const MainMenu = ({ animation, onContinue, onNewGame }: Props) => {
       <h1 className="text-[42px] font-bold leading-tight">{strings.title}</h1>
 
       <dl className="my-11 w-full space-y-3.5 rounded-2xl bg-surface p-5">
-        <StatRow
-          label={strings.bestTime}
-          value={
-            stats.bestTimeSeconds === null
-              ? '--'
-              : formatDuration(stats.bestTimeSeconds)
-          }
-        />
         <StatRow
           label={strings.gamesPlayed}
           value={String(stats.gamesPlayed)}
