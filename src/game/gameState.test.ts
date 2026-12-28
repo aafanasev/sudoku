@@ -12,6 +12,7 @@ import {
   GameState,
   hintsRemaining,
   isMistake,
+  justCompleted,
   moveSelection,
   newGame,
   remaining,
@@ -59,6 +60,27 @@ describe('counting a game', () => {
     const undone = undo(counted)
     expect(startsCounting(counted, undone)).toBe(false)
     expect(startsCounting(undone, enterAt(undone, 0, 1))).toBe(false)
+  })
+})
+
+describe('completing rows, columns and boxes', () => {
+  it('reports the cells of each one that the move completes', () => {
+    const before = withGaps(1)
+    // Row 1, column 1 and the first box, with the shared cell in all three.
+    expect(justCompleted(before, enterAt(before, 0, 1))).toHaveLength(27)
+    const twoLeft = withGaps(2)
+    // Only column 1: the row and the box still miss a digit.
+    expect(justCompleted(twoLeft, enterAt(twoLeft, 0, 1))).toEqual(
+      CELLS.filter((index) => index % 9 === 0),
+    )
+  })
+
+  it('ignores mistakes and moves elsewhere', () => {
+    const before = withGaps(2)
+    const wrong = enterAt(before, 0, 2)
+    expect(justCompleted(before, wrong)).toEqual([])
+    const after = enterAt(before, 0, 1)
+    expect(justCompleted(after, select(after, 40))).toEqual([])
   })
 })
 

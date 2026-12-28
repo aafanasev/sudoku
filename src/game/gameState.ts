@@ -1,4 +1,4 @@
-import { CELLS, DIGITS, EMPTY, PEERS, SIZE } from '../engine/grid'
+import { ALL_UNITS, CELLS, DIGITS, EMPTY, PEERS, SIZE } from '../engine/grid'
 import { Puzzle } from '../engine/puzzleGenerator'
 import { Random } from '../engine/random'
 
@@ -66,6 +66,15 @@ export const isLocked = (game: GameState, index: number) =>
 export const isMistake = (game: GameState, index: number) =>
   game.cells[index] !== EMPTY &&
   game.cells[index] !== game.puzzle.solution[index]
+
+/** The cells of every row, column and box that a move has just completed. */
+export const justCompleted = (before: GameState, after: GameState) => {
+  const isComplete = (game: GameState, unit: number[]) =>
+    unit.every((index) => game.cells[index] === game.puzzle.solution[index])
+  return ALL_UNITS.filter(
+    (unit) => isComplete(after, unit) && !isComplete(before, unit),
+  ).flat()
+}
 
 /** How many of a digit are still missing from the board. */
 export const remaining = (game: GameState, digit: number) =>
