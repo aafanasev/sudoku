@@ -1,7 +1,15 @@
-import { useRef } from 'preact/hooks'
+import { useLayoutEffect, useRef } from 'preact/hooks'
 import { strings } from '../constants/strings'
-import { BOX_SIZE, EMPTY, ROW_UNITS, sharesUnit, SIZE } from '../engine/grid'
-import { GameState, isGiven, isMistake } from '../game/gameState'
+import {
+  BOX_SIZE,
+  colOf,
+  EMPTY,
+  ROW_UNITS,
+  rowOf,
+  sharesUnit,
+  SIZE,
+} from '../engine/grid'
+import { GameState, isGiven, isMistake, justCompleted } from '../game/gameState'
 
 type Props = {
   game: GameState
@@ -29,6 +37,33 @@ const digitColor = (game: GameState, index: number) => {
 
 const isBeingFilled = (game: GameState, index: number) =>
   game.status === 'finishing' && game.autoFilled.includes(index)
+
+/** Lights up completed rows, columns and boxes, spreading from the new digit. */
+const useCompletionWave = (
+  board: { current: HTMLElement | null },
+  game: GameState,
+) => {
+  const previous = useRef(game)
+
+  useLayoutEffect(() => {
+    const before = previous.current
+    previous.current = game
+    const placed = game.cells.findIndex((digit, i) => digit !== before.cells[i])
+    const cells = board.current?.querySelectorAll('[role=gridcell]')
+    if (placed === -1 || !cells) return
+
+    for (const index of justCompleted(before, game)) {
+      const distance =
+        Math.abs(rowOf(index) - rowOf(placed)) +
+        Math.abs(colOf(index) - colOf(placed))
+      cells[index].animate([{ backgroundColor: 'var(--cell-completed)' }, {}], {
+        duration: 450,
+        delay: distance * 40,
+        easing: 'ease-out',
+      })
+    }
+  }, [game.cells])
+}
 
 /** The separating lines, drawn over the cells so that they are continuous. */
 const GridLines = () => {
@@ -64,6 +99,7 @@ const GridLines = () => {
 
 export const SudokuGrid = ({ game, onSelect }: Props) => {
   const board = useRef<HTMLDivElement>(null)
+  useCompletionWave(board, game)
 
   // Selection follows the finger: the board handles the pointer instead of each
   // cell, so a drag carries the selection from cell to cell.

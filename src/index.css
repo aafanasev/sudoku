@@ -19,6 +19,7 @@
   --cell-peer: #edf1f8;
   --cell-same-digit: #d3e0fc;
   --cell-selected: #a9c6fb;
+  --cell-completed: #7ba6fa;
   --cell-mistake: #fbe3e3;
   --given: #1b1d21;
   --entered: #2456d6;
@@ -40,6 +41,7 @@
   --cell-peer: #262c35;
   --cell-same-digit: #253f69;
   --cell-selected: #2c589b;
+  --cell-completed: #3f78cf;
   --cell-mistake: #3b2022;
   --given: #d6dce3;
   --entered: #8fb2ff;
