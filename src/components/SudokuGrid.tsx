@@ -50,15 +50,16 @@ const useCompletionWave = (
     previous.current = game
     const placed = game.cells.findIndex((digit, i) => digit !== before.cells[i])
     const cells = board.current?.querySelectorAll('[role=gridcell]')
-    if (placed === -1 || !cells) return
+    // No ripple while the game fills in the board by itself.
+    if (placed === -1 || !cells || game.status === 'finishing') return
 
     for (const index of justCompleted(before, game)) {
       const distance =
         Math.abs(rowOf(index) - rowOf(placed)) +
         Math.abs(colOf(index) - colOf(placed))
       cells[index].animate([{ backgroundColor: 'var(--cell-completed)' }, {}], {
-        duration: 450,
-        delay: distance * 40,
+        duration: 700,
+        delay: distance * 70,
         easing: 'ease-out',
       })
     }

@@ -10,7 +10,8 @@ Puzzles are generated on the player's device, so there are no bundled levels.
 - Three mistakes end the game. A wrong entry stays on the board in red and can be overwritten.
 - Three hints per game, each revealing one correct cell.
 - Erase clears the selected cell. Entering the digit already in a cell clears it too.
-- Completing a row, column or box lights up its cells, spreading from the digit just entered.
+- Completing a row, column or box lights up its cells, spreading from the digit just entered,
+  except while Finish fills in the board.
 - Undo steps back through your entries. It doesn't refund mistakes or hints.
 - Once every empty cell has a single possible digit and there are no mistakes on the board, Finish
   takes the place of Erase. It stops the clock and fills in the rest, and the board takes no more
