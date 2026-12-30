@@ -1,8 +1,8 @@
-import { useEffect, useRef } from 'preact/hooks'
 import { strings } from '../constants/strings'
 import { DIFFICULTIES, Difficulty, LEVELS } from '../engine/difficulty'
 import { formatDuration } from '../lib/formatDuration'
 import { loadStats } from '../lib/storage'
+import { BottomSheet } from './BottomSheet'
 
 type Props = {
   onSelect: (difficulty: Difficulty) => void
@@ -11,33 +11,10 @@ type Props = {
 
 /** Lets the player pick the level of a new game, and shows the time to beat. */
 export const DifficultySheet = ({ onSelect, onDismiss }: Props) => {
-  const dialog = useRef<HTMLDialogElement>(null)
   const { bestTimes } = loadStats()
 
-  useEffect(() => {
-    dialog.current?.showModal()
-    // Otherwise the first level gets the focus, and its ring looks like a choice.
-    dialog.current?.focus()
-  }, [])
-
   return (
-    <dialog
-      ref={dialog}
-      className="sheet"
-      tabIndex={-1}
-      aria-labelledby="sheet-title"
-      onClose={onDismiss}
-      onClick={(event) => {
-        // A click on the backdrop also targets the dialog, but outside its box.
-        const box = event.currentTarget.getBoundingClientRect()
-        const isInside =
-          event.clientX >= box.left &&
-          event.clientX <= box.right &&
-          event.clientY >= box.top &&
-          event.clientY <= box.bottom
-        if (event.target === event.currentTarget && !isInside) onDismiss()
-      }}
-    >
+    <BottomSheet labelledBy="sheet-title" onDismiss={onDismiss}>
       <h2 id="sheet-title" className="mb-4 text-center text-xl font-bold">
         {strings.newGame}
       </h2>
@@ -67,6 +44,6 @@ export const DifficultySheet = ({ onSelect, onDismiss }: Props) => {
           )
         })}
       </div>
-    </dialog>
+    </BottomSheet>
   )
 }

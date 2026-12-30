@@ -144,6 +144,27 @@ body {
     animation: sheet-in 0.25s ease-out;
   }
 
+  /* A drag moves the sheet (see BottomSheet.tsx), never the page behind it. */
+  .sheet,
+  .sheet *,
+  .sheet::backdrop {
+    touch-action: none;
+  }
+
+  /* The button a drag started on is not being pressed. */
+  .sheet.dragging .level {
+    @apply scale-100 bg-background;
+  }
+
+  .sheet.closing {
+    pointer-events: none;
+    animation: sheet-out 0.25s ease-out forwards;
+  }
+
+  .sheet.closing::backdrop {
+    animation: fade-out 0.25s ease-out forwards;
+  }
+
   /* The sheet takes the focus when it opens, only so that no level has it. */
   .sheet:focus-visible {
     outline: none;
@@ -172,6 +193,19 @@ body {
   .sheet {
     margin-bottom: auto;
     border-radius: 28px;
+  }
+
+  .sheet.closing {
+    animation-name: fade-out;
+  }
+}
+
+/* The sheet doesn't fit, as on a phone held sideways, so a drag scrolls it. */
+@media (max-height: 430px) {
+  .sheet,
+  .sheet * {
+    touch-action: pan-y;
+    overscroll-behavior: contain;
   }
 }
 
@@ -219,6 +253,18 @@ body {
   }
 }
 
+@keyframes sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -228,6 +274,8 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .sheet,
   .sheet::backdrop,
+  .sheet.closing,
+  .sheet.closing::backdrop,
   .enter-forward,
   .enter-back,
   .enter-fade,
