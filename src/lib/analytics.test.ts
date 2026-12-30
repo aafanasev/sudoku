@@ -16,7 +16,8 @@ const game = {
 
 let finishLoading = () => {}
 
-const open = async (hostname: string) => {
+const open = async (hostname: string, onLine = true) => {
+  vi.stubGlobal('navigator', { onLine })
   vi.stubGlobal('document', { readyState: 'loading' })
   vi.stubGlobal('window', {
     location: { hostname },
@@ -64,6 +65,14 @@ it('reports nothing for an ordinary move', async () => {
 it('stays off outside the live site', async () => {
   const { logGameStarted } = await open('localhost')
   logGameStarted(game)
+  await settle()
+  expect(startAnalytics).not.toHaveBeenCalled()
+})
+
+it('stays off without a network', async () => {
+  const { logGameStarted } = await open('sudoku.afanasev.net', false)
+  logGameStarted(game)
+  finishLoading()
   await settle()
   expect(startAnalytics).not.toHaveBeenCalled()
 })

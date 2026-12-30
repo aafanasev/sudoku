@@ -23,6 +23,8 @@ const startFirebase = async (): Promise<Send | null> => {
   if (window.location.hostname !== PRODUCTION_HOSTNAME) return null
   try {
     await pageLoaded()
+    // Firebase comes from the cache, but fails without a network.
+    if (!navigator.onLine) return null
     const { startAnalytics, startPerformance } = await import('./firebase')
     startPerformance()
     return await startAnalytics()

@@ -3,7 +3,8 @@
 # Sudoku
 
 **https://sudoku.afanasev.net**: an endless Sudoku game for the browser, in English and Russian.
-Puzzles are generated on the player's device, so there are no bundled levels.
+Puzzles are generated on the player's device, so there are no bundled levels, and after the first
+visit the game works offline.
 
 ## Rules
 
@@ -58,11 +59,41 @@ All colours are tokens at the top of `src/index.css`, with a light and a dark va
 follows the player's system unless they pick light or dark in the main menu. The language always
 follows the system.
 
+### Offline play and updates
+
+A service worker caches the build on the first visit, and later visits load from that cache. The
+build generates it with Workbox (`vite.config.js`), and `src/lib/serviceWorker.ts` registers it.
+`npm start` doesn't use it. To try it, run `npm run build` and `npm run preview`.
+
+- A new version downloads in the background on a visit or on returning to the app. It takes over
+  with a reload, only in the main menu with the level picker closed. If a game is on, it waits until
+  the player is back in the menu, or until the next start of the app.
+- Every file is checked against its checksum before it is cached. If one doesn't match, players keep
+  the previous version until a later visit.
+- Never rename `service-worker.js`: browsers look for new versions at that address.
+- To switch it off after a bad release, remove the `serviceWorker()` plugin from `vite.config.js` and
+  the `startServiceWorker()` call, put this in `public/service-worker.js`, and release:
+
+```js
+self.addEventListener('install', () => self.skipWaiting())
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.map((key) => caches.delete(key))))
+      .then(() => self.registration.unregister())
+      .then(() => self.clients.matchAll())
+      .then((tabs) => tabs.forEach((tab) => tab.navigate(tab.url))),
+  )
+})
+```
+
 ### Analytics
 
 The live site reports to Firebase Analytics and Performance Monitoring. The SDK loads after the page
-has, and the game works without it. Performance Monitoring records page loads and network requests
-on its own. The game's own events are in `src/lib/analytics.ts`:
+has, and the game works without it. Games opened offline aren't reported. Performance Monitoring
+records page loads and network requests on its own. The game's own events are in
+`src/lib/analytics.ts`:
 
 | Event                          | Parameters                                                 |
 | ------------------------------ | ---------------------------------------------------------- |

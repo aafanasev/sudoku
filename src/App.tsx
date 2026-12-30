@@ -5,6 +5,7 @@ import { ResultScreen } from './components/ResultScreen'
 import { Difficulty } from './engine/difficulty'
 import { isOver } from './game/gameState'
 import { useGame } from './game/useGame'
+import { updateWhenIdle } from './lib/serviceWorker'
 import { useScreen } from './useScreen'
 
 export const App = () => {
@@ -19,6 +20,7 @@ export const App = () => {
       openMenu()
     }
     isFirstScreen.current = false
+    if (screen === 'menu') updateWhenIdle()
   }, [screen])
 
   const startGame = async (level: Difficulty) => {

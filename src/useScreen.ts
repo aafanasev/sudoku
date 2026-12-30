@@ -4,7 +4,7 @@ export type Screen = 'menu' | 'game'
 
 const GAME_HASH = '#play'
 
-const screenInUrl = (): Screen =>
+export const screenInUrl = (): Screen =>
   window.location.hash === GAME_HASH ? 'game' : 'menu'
 
 /**

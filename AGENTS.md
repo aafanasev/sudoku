@@ -47,5 +47,5 @@ commands, code layout and analytics events. Update it when a change makes it wro
 - Players' games and statistics exist only in `localStorage`. When the saved format changes, keep
   reading the old one, as `loadStats` does.
 - The live site sends real analytics events, so test on a local build.
-- After a release, a phone can show the old version for about 10 minutes because of caching. Closing
-  and reopening the app helps.
+- After a release, a phone opens the old version from its cache first, and GitHub Pages can take
+  about 10 minutes to serve the new one. The game then switches by itself in the main menu.
