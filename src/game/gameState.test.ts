@@ -46,6 +46,27 @@ const withGaps = (count: number) =>
     givens: solution.map((digit, index) => (index < count ? EMPTY : digit)),
   })
 
+describe('opening a new game', () => {
+  const selectedDigit = (givens: number[]) => {
+    const game = newGame({ ...start.puzzle, givens })
+    return game.cells[game.selectedIndex!]
+  }
+  const without = (...cells: number[]) =>
+    solution.map((digit, i) => (cells.includes(i) ? EMPTY : digit))
+
+  it('selects the first cell with the most common digit', () => {
+    // The first row reads 1 to 9, so this leaves only 3 on the board nine times.
+    const givens = without(0, 1, 3, 4, 5, 6, 7, 8)
+    expect(selectedDigit(givens)).toBe(3)
+    expect(newGame({ ...start.puzzle, givens }).selectedIndex).toBe(2)
+  })
+
+  it('picks the lowest digit when several are equally common', () => {
+    expect(selectedDigit(solution)).toBe(1)
+    expect(selectedDigit(without(0, 1))).toBe(3)
+  })
+})
+
 describe('counting a game', () => {
   it('starts with the first change to the board, not with a selection', () => {
     const selected = select(start, 0)
@@ -212,7 +233,7 @@ describe('clock and keyboard', () => {
   })
 
   it('moves the selection and stops at the edges', () => {
-    const centre = moveSelection(start, 0, 1)
+    const centre = moveSelection({ ...start, selectedIndex: null }, 0, 1)
     expect(centre.selectedIndex).toBe(40)
     expect(moveSelection(centre, -1, 0).selectedIndex).toBe(31)
     const corner = select(start, 0)

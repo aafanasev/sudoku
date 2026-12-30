@@ -31,12 +31,24 @@ export type GameState = {
   isCounted: boolean
 }
 
+/**
+ * The first cell holding the most common digit, or the lowest of the digits that
+ * tie. Selecting it lights up that digit all over the board.
+ */
+const mostCommonDigitCell = (cells: number[]) => {
+  const count = (digit: number) => cells.filter((cell) => cell === digit).length
+  const mostCommon = DIGITS.reduce((best, digit) =>
+    count(digit) > count(best) ? digit : best,
+  )
+  return cells.indexOf(mostCommon)
+}
+
 export const newGame = (puzzle: Puzzle): GameState => ({
   puzzle,
   cells: puzzle.givens,
   revealed: [],
   autoFilled: [],
-  selectedIndex: null,
+  selectedIndex: mostCommonDigitCell(puzzle.givens),
   mistakes: 0,
   hintsUsed: 0,
   elapsedSeconds: 0,
