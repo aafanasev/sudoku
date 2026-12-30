@@ -7,6 +7,8 @@ Puzzles are generated on the player's device, so there are no bundled levels.
 
 ## Rules
 
+- A new game opens with the most common digit on the board highlighted, or the lowest one if several
+  are equally common.
 - Three mistakes end the game. A wrong entry stays on the board in red and can be overwritten.
 - Three hints per game, each revealing one correct cell.
 - Erase clears the selected cell. Entering the digit already in a cell clears it too.
