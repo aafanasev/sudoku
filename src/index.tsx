@@ -3,6 +3,7 @@ import { App } from './App'
 import { language, strings } from './constants/strings'
 import './index.css'
 import { startReporting } from './lib/analytics'
+import { startServiceWorker } from './lib/serviceWorker'
 import { startTheme } from './lib/theme'
 
 document.documentElement.lang = language
@@ -15,3 +16,4 @@ document.body.addEventListener('touchstart', () => {}, { passive: true })
 render(<App />, document.getElementById('root')!)
 
 startReporting()
+startServiceWorker()
